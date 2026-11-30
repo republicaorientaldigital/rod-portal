@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>República Oriental Digital (ROD) — Proyecto Ficticio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y Cinzel para detalles institucionales -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rod: {
+                            navy: '#0A1628',
+                            blue: '#0F2342',
+                            slate: '#17315A',
+                            gold: '#D4AF37',
+                            goldLight: '#F3C64F',
+                            goldDark: '#AA8722'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados complementarios */
+        body {
+            background-color: #0A1628;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #D4AF37 0%, #F3C64F 50%, #AA8722 100%);
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #F3C64F 0%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-glass {
+            background: rgba(15, 35, 66, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+        .cedula-card {
+            background: radial-gradient(circle at top right, #1B3B6F 0%, #0A1628 75%);
+            border: 2px solid #D4AF37;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+        .tab-active {
+            background-color: rgba(212, 175, 55, 0.15);
+            color: #F3C64F;
+            border-bottom: 2px solid #F3C64F;
+        }
+        /* Animación sutil para el escudo */
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.35)); }
+            50% { filter: drop-shadow(0 0 18px rgba(243, 198, 79, 0.65)); }
+        }
+        .emblem-glow {
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+        .dept-bar-track {
+            background: rgba(212, 175, 55, 0.10);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-rod-gold selection:text-rod-navy">
+
+    <!-- Aviso Legal Literal Superior Permanente -->
+    <div class="bg-rod-navy border-b-2 border-rod-gold/60 py-3 px-4 text-center text-xs sm:text-sm text-gray-100 leading-relaxed">
+        <div class="max-w-5xl mx-auto">
+            <span class="inline-flex items-center gap-1.5 font-bold text-rod-goldLight uppercase tracking-wider mr-1">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                AVISO LEGAL (NO ES UNA PÁGINA OFICIAL):
+            </span>
+            «La República Oriental Digital (ROD) es un proyecto independiente de entretenimiento, participación comunitaria y simulación política. No constituye un Estado, organismo gubernamental, partido político oficial ni institución pública de la República Oriental del Uruguay. Sus ciudadanos, autoridades, documentos, elecciones, instituciones y moneda son exclusivamente ficticios y carecen de validez legal u oficial. La participación es voluntaria y gratuita».
+        </div>
+    </div>
+
+    <!-- Encabezado Institucional y Navegación -->
+    <header class="sticky top-0 z-40 bg-rod-blue/95 backdrop-blur-md border-b border-rod-gold/30 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Identidad / Logo -->
+                <div class="flex items-center justify-between">
+                    <button onclick="navigateTo('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
+                        <!-- Escudo Original SVG de la ROD -->
+                        <div class="w-12 h-12 shrink-0 emblem-glow">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Círculo exterior -->
+                                <circle cx="60" cy="60" r="56" fill="#0A1628" stroke="#D4AF37" stroke-width="3"/>
+                                <circle cx="60" cy="60" r="50" fill="none" stroke="#F3C64F" stroke-width="1" stroke-dasharray="4 2"/>
+                                <!-- Laureles tecnológicos (izquierda y derecha) -->
+                                <path d="M26 85 C16 68, 18 45, 32 30" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+                                <circle cx="22" cy="70" r="2.5" fill="#F3C64F"/>
+                                <circle cx="20" cy="54" r="2.5" fill="#F3C64F"/>
+                                <circle cx="26" cy="39" r="2.5" fill="#F3C64F"/>
+                                <path d="M94 85 C104 68, 102 45, 88 30" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+                                <circle cx="98" cy="70" r="2.5" fill="#F3C64F"/>
+                                <circle cx="100" cy="54" r="2.5" fill="#F3C64F"/>
+                                <circle cx="94" cy="39" r="2.5" fill="#F3C64F"/>
+                                <!-- Rayos geométricos del Sol Digital -->
+                                <g stroke="#F3C64F" stroke-width="2.2" stroke-linecap="round">
+                                    <line x1="60" y1="18" x2="60" y2="28"/>
+                                    <line x1="60" y1="92" x2="60" y2="102"/>
+                                    <line x1="25" y1="60" x2="35" y2="60"/>
+                                    <line x1="85" y1="60" x2="95" y2="60"/>
+                                    <line x1="36" y1="36" x2="43" y2="43"/>
+                                    <line x1="77" y1="77" x2="84" y2="84"/>
+                                    <line x1="84" y1="36" x2="77" y2="43"/>
+                                    <line x1="43" y1="77" x2="36" y2="84"/>
+                                </g>
+                                <!-- Núcleo Sol con visor digital -->
+                                <circle cx="60" cy="60" r="18" fill="#D4AF37"/>
+                                <circle cx="60" cy="60" r="14" fill="#0F2342"/>
+                                <!-- Visor VR / Cyber -->
+                                <rect x="48" y="54" width="24" height="9" rx="2.5" fill="#F3C64F"/>
+                                <line x1="52" y1="58.5" x2="68" y2="58.5" stroke="#0A1628" stroke-width="2"/>
+                                <!-- Cinta inferior ROD -->
+                                <rect x="38" y="92" width="44" height="14" rx="4" fill="#0F2342" stroke="#D4AF37" stroke-width="1.5"/>
+                                <text x="60" y="102" font-family="Cinzel, serif" font-size="9.5" font-weight="bold" fill="#F3C64F" text-anchor="middle">R.O.D.</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-serif font-bold text-base sm:text-lg tracking-wider text-white group-hover:text-rod-goldLight transition">REPÚBLICA ORIENTAL DIGITAL</span>
+                            </div>
+                            <p class="text-xs text-rod-goldLight/90 font-medium tracking-wide">«Un país de todos, construido por todos»</p>
+                        </div>
+                    </button>
+
+                    <!-- Botón menú móvil -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-gray-200 hover:bg-rod-slate focus:outline-none" aria-label="Abrir menú">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                    <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
+                    <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía y Cédula</button>
+                    <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno y Deptos.</button>
+                    <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento y Elecciones</button>
+                    <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía (POD)</button>
+                    <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
+                </nav>
+            </div>
+
+            <!-- Navegación Móvil Desplegable -->
+            <nav id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t border-rod-gold/20 flex flex-col space-y-1 text-sm font-medium">
+                <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
+                <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
+                <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
+                <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
+                <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
+                <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Constitución y Legal</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Contenido Principal (SPA Views) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==========================================
+             SECCIÓN 1: INICIO
+        =========================================== -->
+        <section id="sec-inicio" class="spa-section space-y-8">
+            <!-- Hero Institucional -->
+            <div class="card-glass rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute -right-16 -top-16 w-64 h-64 bg-rod-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rod-gold/15 border border-rod-gold/40 text-rod-goldLight text-xs font-semibold tracking-wider uppercase">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            Etapa 1: Fundación Activa • Capital: Montevideo Digital
+                        </div>
+                        <h1 class="font-serif text-3xl sm:text-5xl font-extrabold leading-tight text-white">
+                            Bienvenidos a la <span class="gold-text">República Oriental Digital</span>
+                        </h1>
+                        <p class="text-gray-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            Una micronación virtual, participativa y de entretenimiento inspirada en la cultura uruguaya. Tramitá tu cédula ficticia con un apodo, elegí tu departamento digital, debatí leyes en el Parlamento y preparate para nuestras elecciones comunitarias.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="navigateTo('ciudadania')" class="gold-gradient text-rod-navy font-bold px-6 py-3.5 rounded-xl shadow-lg hover:opacity-95 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                                Tramitar Ciudadanía Gratuita
+                            </button>
+                            <button onclick="navigateTo('parlamento')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
+                                <svg class="w-5 h-5 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Votar en el Parlamento
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Contador de Ciudadanos y Meta Electoral -->
+                    <div class="lg:col-span-4 bg-rod-navy/90 border border-rod-gold/40 rounded-2xl p-6 space-y-5 shadow-2xl">
+                        <div class="flex items-center justify-between border-b border-rod-gold/20 pb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">Padrón Nacional Ficticio</span>
+                            <span class="text-xs bg-rod-gold/20 text-rod-goldLight px-2 py-0.5 rounded font-mono">FUNDACIÓN</span>
+                        </div>
+                        <div class="text-center py-2">
+                            <div id="hero-citizen-count" class="text-5xl font-extrabold font-mono text-white">0</div>
+                            <div class="text-sm text-gray-400 mt-1">Orientales Digitales Registrados</div>
+                        </div>
+                        <!-- Barra de progreso hacia los 100 ciudadanos -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-gray-300">Meta 1ª Elección Presidencial</span>
+                                <span id="hero-goal-pct" class="text-rod-goldLight font-bold">0% (0 / 100)</span>
+                            </div>
+                            <div class="w-full bg-rod-slate rounded-full h-3 overflow-hidden border border-rod-gold/20">
+                                <div id="hero-goal-bar" class="gold-gradient h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 leading-snug">
+                                Al alcanzar <strong>100 ciudadanos</strong> se convocará la primera elección presidencial simulada (mandato de 30 días).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicadores Rápidos del Estado -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card-glass rounded-xl p-5">
+                    <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Moneda Oficial Ficticia</div>
+                    <div class="text-2xl font-bold mt-1">Peso Oriental Digital</div>
+                    <div class="text-xs text-gray-400 mt-1">Sigla: <span class="font-mono text-white">POD</span> • Sin valor monetario real</div>
+                </div>
+                <div class="card-glass rounded-xl p-5">
+                    <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Organización Territorial</div>
+                    <div class="text-2xl font-bold mt-1">19 Departamentos</div>
+                    <div class="text-xs text-gray-400 mt-1">Intendencias vacantes hasta elecciones</div>
+                </div>
+                <div class="card-glass rounded-xl p-5">
+                    <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Partidos Ficticios</div>
+                    <div class="text-2xl font-bold mt-1">En espera</div>
+                    <div class="text-xs text-gray-400 mt-1">Apertura al alcanzar 250 ciudadanos</div>
+                </div>
+                <div class="card-glass rounded-xl p-5">
+                    <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Privacidad Garantizada</div>
+                    <div class="text-2xl font-bold mt-1">100% Seudónimo</div>
+                    <div class="text-xs text-gray-400 mt-1">Cero recopilación de datos personales reales</div>
+                </div>
+            </div>
+
+            <!-- Boletín Oficial / Estado Inicial Vacío -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-serif text-2xl font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-6 bg-rod-gold rounded-full"></span>
+                        Noticias y Comunicados
+                    </h2>
+                    <span class="text-xs text-gray-400 font-mono">MONT. DIGITAL</span>
+                </div>
+                <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
+                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Etapa de Lanzamiento</div>
+                    <h3 class="text-lg font-bold text-white">Próximamente: primer comunicado oficial</h3>
+                    <p class="text-sm text-gray-400 max-w-xl mx-auto">
+                        Aún no se han publicado noticias, decretos ni comunicados en el portal. Este espacio se actualizará una vez iniciado el lanzamiento público.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN 2: CIUDADANÍA Y CÉDULA DIGITAL
+        =========================================== -->
+        <section id="sec-ciudadania" class="spa-section hidden space-y-8">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Registro Civil Digital y Emisión de Cédula</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Obtené tu número correlativo de ciudadano ficticio de forma gratuita e instantánea.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Formulario de Inscripción -->
+                <div class="lg:col-span-6 card-glass rounded-2xl p-6 sm:p-8 space-y-6">
+                    <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl p-4 text-xs sm:text-sm text-amber-200 space-y-1">
+                        <div class="font-bold flex items-center gap-1.5 text-amber-300">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            ADVERTENCIA DE PRIVACIDAD OBLIGATORIA
+                        </div>
+                        <p>
+                            Para proteger tu privacidad, <strong>NO ingreses tu nombre real, cédula uruguaya real, fecha de nacimiento, domicilio, teléfono ni correo electrónico</strong>. Usá únicamente un apodo o seudónimo inventado.
+                        </p>
+                    </div>
+
+                    <form id="register-form" onsubmit="handleCitizenRegister(event)" class="space-y-5">
+                        <div>
+                            <label for="citizen-alias" class="block text-sm font-semibold text-gray-200 mb-1.5">
+                                Apodo Ficticio / Seudónimo <span class="text-rod-goldLight">*</span>
+                            </label>
+                            <input type="text" id="citizen-alias" required maxlength="22" placeholder="Ej: EL_ORIENTAL99, GAUCHO_CYBER, MATERO_UY"
+                                class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white placeholder-gray-500 focus:outline-none focus:border-rod-goldLight font-mono uppercase">
+                            <p class="text-xs text-gray-400 mt-1">Solo letras, números y guiones bajos (máx. 22 caracteres).</p>
+                        </div>
+
+                        <div>
+                            <label for="citizen-dept" class="block text-sm font-semibold text-gray-200 mb-1.5">
+                                Departamento Virtual Elegido <span class="text-rod-goldLight">*</span>
+                            </label>
+                            <select id="citizen-dept" required class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white focus:outline-none focus:border-rod-goldLight">
+                                <!-- Se llena dinámicamente con los 19 departamentos -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="citizen-party" class="block text-sm font-semibold text-gray-200 mb-1.5">
+                                Afiliación Política Ficticia <span class="text-rod-goldLight">*</span>
+                            </label>
+                            <select id="citizen-party" required class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white focus:outline-none focus:border-rod-goldLight">
+                                <option value="Independiente (Sin partido aún)">Independiente (Apertura de partidos a los 250 ciudadanos)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 pt-1">
+                            <input type="checkbox" id="accept-fiction" required class="mt-1 w-4 h-4 accent-rod-gold rounded">
+                            <label for="accept-fiction" class="text-xs text-gray-300 leading-relaxed">
+                                Declaro que el apodo ingresado es ficticio, no contiene datos personales reales y comprendo que la República Oriental Digital es una simulación de entretenimiento sin validez oficial.
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full gold-gradient text-rod-navy font-extrabold py-3.5 px-6 rounded-xl shadow-lg hover:opacity-95 transition text-base">
+                            Emitir Cédula de Ciudadanía Digital
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Vista Previa de Cédula Digital + Buscador de Perfil -->
+                <div class="lg:col-span-6 space-y-6">
+                    <!-- Tarjeta Cédula Digital Renderizada -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">Documento Oficial de Simulación</span>
+                            <button onclick="downloadCedulaPNG()" class="text-xs bg-rod-slate hover:bg-rod-gold hover:text-rod-navy text-white border border-rod-gold/40 px-3 py-1.5 rounded-lg transition font-semibold flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                Descargar Cédula (PNG)
+                            </button>
+                        </div>
+
+                        <div id="cedula-preview" class="cedula-card rounded-2xl p-5 sm:p-6 relative overflow-hidden select-none">
+                            <!-- Marca de agua de fondo -->
+                            <div class="absolute right-4 bottom-8 opacity-10 pointer-events-none">
+                                <svg class="w-36 h-36" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#D4AF37" stroke-width="4"/><text x="60" y="65" font-size="22" fill="#D4AF37" text-anchor="middle" font-weight="bold">ROD</text></svg>
+                            </div>
+
+                            <!-- Cabecera Cédula -->
+                            <div class="flex items-center justify-between border-b border-rod-gold/40 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <svg viewBox="0 0 120 120" class="w-10 h-10 shrink-0">
+                                        <circle cx="60" cy="60" r="54" fill="#0A1628" stroke="#D4AF37" stroke-width="4"/>
+                                        <circle cx="60" cy="60" r="18" fill="#D4AF37"/>
+                                        <rect x="46" y="54" width="28" height="10" rx="3" fill="#0F2342"/>
+                                    </svg>
+                                    <div>
+                                        <div class="font-serif font-bold text-sm sm:text-base text-white tracking-wide">REPÚBLICA ORIENTAL DIGITAL</div>
+                                        <div class="text-[11px] text-rod-goldLight uppercase tracking-widest">Cédula de Identidad Virtual</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-gray-400 block">SALDO INICIAL</span>
+                                    <span class="font-mono font-bold text-sm text-rod-goldLight">100 POD</span>
+                                </div>
+                            </div>
+
+                            <!-- Cuerpo Cédula -->
+                            <div class="grid grid-cols-12 gap-4 py-4 items-center">
+                                <!-- Avatar Pixel / Silueta Digital -->
+                                <div class="col-span-4 sm:col-span-3">
+                                    <div class="aspect-square rounded-xl bg-rod-navy border-2 border-rod-gold/60 flex flex-col items-center justify-center p-2 text-center">
+                                        <svg class="w-12 h-12 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span class="text-[9px] font-mono text-gray-400 mt-1">AVATAR ROD</span>
+                                    </div>
+                                </div>
+
+                                <!-- Datos Ficticios -->
+                                <div class="col-span-8 sm:col-span-9 space-y-2">
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-wider text-gray-400">N° Identificador Digital</div>
+                                        <div id="card-id" class="font-mono text-xl sm:text-2xl font-extrabold text-rod-goldLight tracking-wider">ROD-000001</div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <div class="text-[10px] uppercase tracking-wider text-gray-400">Apodo Ciudadano</div>
+                                            <div id="card-alias" class="font-mono font-bold text-sm sm:text-base text-white truncate">SIN REGISTRAR</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] uppercase tracking-wider text-gray-400">Departamento Digital</div>
+                                            <div id="card-dept" class="font-semibold text-sm text-white truncate">A definir</div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-wider text-gray-400">Afiliación / Sector</div>
+                                        <div id="card-party" class="text-xs font-medium text-gray-200 truncate">Independiente</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sello Obligatorio en la Cédula -->
+                            <div class="bg-red-950/80 border border-red-400/50 rounded-lg py-1.5 px-3 text-center">
+                                <span class="text-[11px] font-bold tracking-widest text-red-200 uppercase">
+                                    DOCUMENTO FICTICIO. SIN VALIDEZ OFICIAL.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Departamento: mapa geográfico de Uruguay -->
+                    <div class="card-glass rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-lg text-white">Mini Departamento Digital</h3>
+                                <p class="text-xs text-gray-400">Cada persona registrada aparece en el departamento que eligió.</p>
+                            </div>
+                            <span id="mini-dept-badge" class="text-xs bg-rod-gold/20 text-rod-goldLight px-2 py-1 rounded font-mono whitespace-nowrap">A definir</span>
+                        </div>
+                        <div class="flex justify-center py-2">
+                            <svg id="uy-map" viewBox="0 0 904 1004" class="w-full max-w-xs" role="img" aria-label="Mapa de los 19 departamentos de Uruguay">
+                                <path id="uy-outline" fill="#0A1628" stroke="#D4AF37" stroke-width="2.5" />
+                                <g id="uy-depts"></g>
+                                <g id="uy-users"></g>
+                            </svg>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span id="mini-dept-count" class="font-mono text-rod-goldLight">0 habitantes</span>
+                            <span>Tocá un departamento para elegirlo</span>
+                        </div>
+                        <div class="dept-bar-track h-2.5 rounded-full overflow-hidden">
+                            <div id="mini-dept-bar" class="gold-gradient h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400">Puntos dorados = ciudadanos digitales. La barra muestra la ocupación del departamento seleccionado.</p>
+                    </div>
+
+                    <!-- Consulta de Padrón / Mi Perfil -->
+                    <div class="card-glass rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h3 class="font-bold text-lg text-white">Padrón de Ciudadanos (Mi Perfil)</h3>
+                            <input type="text" id="search-citizen" oninput="renderCitizenDirectory()" placeholder="Buscar apodo o ROD-000001..."
+                                class="px-3 py-1.5 rounded-lg bg-rod-navy border border-rod-gold/30 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-rod-goldLight">
+                        </div>
+                        <p class="text-xs text-gray-400">Hacé clic en un ciudadano registrado para visualizar su Cédula Digital en pantalla.</p>
+                        <div id="citizen-directory-list" class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                            <!-- Lista poblada dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN 3: GOBIERNO Y 19 DEPARTAMENTOS
+        =========================================== -->
+        <section id="sec-gobierno" class="spa-section hidden space-y-10">
+            <!-- Estructura de Poderes e Instituciones -->
+            <div class="space-y-4">
+                <div class="border-b border-rod-gold/30 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-serif text-3xl font-bold text-white">Gobierno e Instituciones Virtuales</h2>
+                        <p class="text-gray-300 text-sm sm:text-base mt-1">Cargos simbólicos de coordinación comunitaria sin autoridad pública real.</p>
+                    </div>
+                    <span class="text-xs font-mono uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 px-3 py-1.5 rounded-lg self-start">
+                        En conformación (Etapa Fundacional)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="card-glass rounded-xl p-5 border-l-4 border-l-rod-gold space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">PRESIDENCIA</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">Vacante / Provisional</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Presidencia</h3>
+                        <p class="text-sm text-gray-300">Representa y coordina la comunidad virtual. Primera elección al llegar a 100 ciudadanos.</p>
+                    </div>
+                    <div class="card-glass rounded-xl p-5 border-l-4 border-l-rod-gold space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">LEGISLATIVO</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">250 ciudadanos</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Parlamento</h3>
+                        <p class="text-sm text-gray-300">Debate y vota propuestas y reglas del juego. Se conformará al alcanzar 250 ciudadanos.</p>
+                    </div>
+                    <div class="card-glass rounded-xl p-5 border-l-4 border-l-rod-gold space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">ELECTORAL</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">En preparación</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Corte Electoral</h3>
+                        <p class="text-sm text-gray-300">Organiza votaciones simuladas y publica resultados transparentes.</p>
+                    </div>
+                    <div class="card-glass rounded-xl p-5 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">MINISTERIO</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">Sin designar</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Ministerio del Interior</h3>
+                        <p class="text-sm text-gray-300">Moderación, convivencia y seguridad comunitaria; sin funciones policiales reales.</p>
+                    </div>
+                    <div class="card-glass rounded-xl p-5 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">MINISTERIO</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">Sin designar</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Ministerio de Economía</h3>
+                        <p class="text-sm text-gray-300">Administra el presupuesto y la moneda ficticios (POD).</p>
+                    </div>
+                    <div class="card-glass rounded-xl p-5 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-mono text-rod-goldLight">MINISTERIO</span>
+                            <span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">Sin designar</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white">Ministerio de Cultura</h3>
+                        <p class="text-sm text-gray-300">Organiza eventos, concursos y actividades comunitarias.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grilla Interactiva de los 19 Departamentos Digitales -->
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-rod-gold/30 pb-4">
+                    <div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Los 19 Departamentos Digitales</h2>
+                        <p class="text-gray-300 text-sm mt-1">Inspirados en los 19 departamentos uruguayos. Las elecciones departamentales se organizarán al llegar a 500 ciudadanos.</p>
+                    </div>
+                    <span class="text-xs bg-rod-gold/20 text-rod-goldLight px-3 py-1.5 rounded-lg font-semibold">Intendencias: Vacantes</span>
+                </div>
+
+                <div id="departments-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN 4: PARLAMENTO Y ELECCIONES
+        =========================================== -->
+        <section id="sec-parlamento" class="spa-section hidden space-y-10">
+            <!-- Proyectos de Ley en Debate (Estado Vacío) -->
+            <div class="space-y-4">
+                <div class="border-b border-rod-gold/30 pb-4">
+                    <h2 class="font-serif text-3xl font-bold text-white">Parlamento Digital — Propuestas y Leyes</h2>
+                    <p class="text-gray-300 text-sm sm:text-base mt-1">Espacio destinado al debate y votación de reglas internas del juego.</p>
+                </div>
+
+                <div id="laws-container">
+                    <!-- Estado vacío generado por JS -->
+                </div>
+            </div>
+
+            <!-- Partidos Políticos Ficticios y Cronograma Electoral -->
+            <div class="space-y-5">
+                <div class="border-b border-rod-gold/30 pb-4">
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Corte Electoral y Partidos Ficticios</h2>
+                    <p class="text-gray-300 text-sm mt-1">Las elecciones son simulaciones internas de entretenimiento, no elecciones oficiales.</p>
+                </div>
+
+                <!-- Banner Convocatoria Electoral -->
+                <div class="bg-gradient-to-r from-rod-blue to-rod-slate border border-rod-gold/50 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-rod-goldLight">Hoja de Ruta Oficial • Corte Electoral</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white">Primera Elección Presidencial Simulada</h3>
+                        <p class="text-sm text-gray-300 max-w-2xl">
+                            Se convocará al alcanzar los <strong>100 ciudadanos registrados</strong> (mandato de 30 días). La inscripción de partidos políticos ficticios se abrirá al llegar a los <strong>250 ciudadanos</strong>.
+                        </p>
+                    </div>
+                    <div class="shrink-0 text-center bg-rod-navy px-6 py-4 rounded-xl border border-rod-gold/40">
+                        <div class="text-xs text-gray-400 uppercase">Faltan para urnas</div>
+                        <div id="election-remaining" class="text-3xl font-mono font-extrabold text-rod-goldLight mt-1">100</div>
+                        <div class="text-xs text-gray-300">ciudadanos</div>
+                    </div>
+                </div>
+
+                <!-- Estado Vacío de Partidos -->
+                <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
+                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Registro de Agrupaciones Cerrado</div>
+                    <h3 class="text-lg font-bold text-white">Sin partidos políticos registrados todavía</h3>
+                    <p class="text-sm text-gray-400 max-w-xl mx-auto">
+                        Conforme al plan de lanzamiento, la formación de partidos ficticios y presentación de programas se habilitará al alcanzar los 250 ciudadanos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN 5: ECONOMÍA FICTICIA (POD)
+        =========================================== -->
+        <section id="sec-economia" class="spa-section hidden space-y-8">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Economía Ficticia — Peso Oriental Digital (POD)</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Los saldos son puntos de juego sin valor monetario real.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Explicación y Reglas del POD -->
+                <div class="lg:col-span-6 card-glass rounded-2xl p-6 space-y-4">
+                    <div class="inline-block px-3 py-1 rounded-lg bg-rod-gold/20 text-rod-goldLight font-mono font-bold text-sm">POD • Sin valor económico real</div>
+                    <h3 class="text-xl font-bold text-white">Reglas de la Moneda Ficticia</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        El <strong>Peso Oriental Digital (POD)</strong> solo servirá para dinámicas internas: presupuestos ficticios, proyectos departamentales, empresas imaginarias, campañas simuladas y juegos.
+                    </p>
+                    <ul class="space-y-2 text-xs text-gray-300 border-t border-rod-gold/20 pt-4">
+                        <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> No se venderá ni se cambiará por dinero real.</li>
+                        <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> No se presentará como inversión ni medio de pago.</li>
+                        <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> Los saldos son puntos de juego sin valor monetario.</li>
+                    </ul>
+                </div>
+
+                <!-- Presupuesto Inicial Vacío -->
+                <div class="lg:col-span-6 card-glass rounded-2xl p-6 flex flex-col justify-center items-center text-center space-y-3 border-dashed border-rod-gold/40">
+                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Ministerio de Economía</div>
+                    <h3 class="text-lg font-bold text-white">Presupuesto aún no asignado</h3>
+                    <p class="text-sm text-gray-400 max-w-md">
+                        Las partidas presupuestarias ficticias y proyectos departamentales en POD se definirán una vez constituidas las autoridades electas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN 6: CONSTITUCIÓN Y AVISO LEGAL
+        =========================================== -->
+        <section id="sec-constitucion" class="spa-section hidden space-y-8">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Constitución Inicial y Marco Legal</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Las diez reglas fundamentales de convivencia y transparencia de la República Oriental Digital.</p>
+            </div>
+
+            <!-- 10 Artículos Constitucionales -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 1</span>
+                    <p class="text-sm text-gray-200">La ROD es una comunidad ficticia, voluntaria y de entretenimiento.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 2</span>
+                    <p class="text-sm text-gray-200">La ciudadanía digital no equivale a ciudadanía uruguaya ni concede derechos públicos.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 3</span>
+                    <p class="text-sm text-gray-200">Todos los participantes tienen derecho a participar según las reglas publicadas.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 4</span>
+                    <p class="text-sm text-gray-200">Cada ciudadano tendrá un solo voto por elección interna.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 5</span>
+                    <p class="text-sm text-gray-200">Los partidos ficticios podrán competir en igualdad de condiciones.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 6</span>
+                    <p class="text-sm text-gray-200">Los cargos tienen carácter simbólico y no otorgan autoridad fuera de la comunidad.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 7</span>
+                    <p class="text-sm text-gray-200">Las propuestas y leyes solo regulan el juego y la convivencia dentro de la ROD.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 8</span>
+                    <p class="text-sm text-gray-200">Los participantes podrán proponer iniciativas y solicitar revisión de decisiones.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 9</span>
+                    <p class="text-sm text-gray-200">Se respetarán las normas de las plataformas y se evitarán amenazas, acoso y discriminación.</p>
+                </div>
+                <div class="card-glass rounded-xl p-4 flex gap-3 items-start">
+                    <span class="font-mono font-bold text-rod-goldLight bg-rod-gold/15 px-2.5 py-1 rounded">Art. 10</span>
+                    <p class="text-sm text-gray-200">La administración protegerá la privacidad y no solicitará información innecesaria.</p>
+                </div>
+            </div>
+
+            <!-- Aviso Legal Completo y Política de Privacidad -->
+            <div class="bg-rod-blue border-2 border-rod-gold/50 rounded-2xl p-6 sm:p-8 space-y-4">
+                <h3 class="font-serif text-xl font-bold text-rod-goldLight">Aviso Legal Oficial y Política de Privacidad</h3>
+                <p class="text-sm sm:text-base text-gray-200 leading-relaxed">
+                    «La República Oriental Digital (ROD) es un proyecto independiente de entretenimiento, participación comunitaria y simulación política. No constituye un Estado, organismo gubernamental, partido político oficial ni institución pública de la República Oriental del Uruguay. Sus ciudadanos, autoridades, documentos, elecciones, instituciones y moneda son exclusivamente ficticios y carecen de validez legal u oficial. La participación es voluntaria y gratuita».
+                </p>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    <strong>Protección de Datos (Buenas Prácticas Ley N° 18.331):</strong> Este portal funciona localmente en tu navegador sin enviar datos personales a servidores externos. Se prohíbe expresamente el ingreso de nombres reales, documentos de identidad oficiales, correos electrónicos o fotografías personales.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Zócalo Legal Inferior Permanente -->
+    <footer class="bg-rod-navy border-t border-rod-gold/40 py-6 px-4 mt-12">
+        <div class="max-w-7xl mx-auto space-y-3 text-center">
+            <div class="font-serif font-bold text-rod-goldLight text-sm tracking-wider">
+                REPÚBLICA ORIENTAL DIGITAL (ROD) — «UN PAÍS DE TODOS, CONSTRUIDO POR TODOS»
+            </div>
+            <p class="text-xs text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                La República Oriental Digital (ROD) es un proyecto independiente de entretenimiento, participación comunitaria y simulación política. No constituye un Estado, organismo gubernamental, partido político oficial ni institución pública de la República Oriental del Uruguay. Sus ciudadanos, autoridades, documentos, elecciones, instituciones y moneda son exclusivamente ficticios y carecen de validez legal u oficial. La participación es voluntaria y gratuita.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Geometría del mapa de los 19 departamentos (adaptado de Wikimedia Commons, CC BY-SA) -->
+    <script src="map-data.js"></script>
+
+    <!-- Lógica de la Aplicación Single Page (SPA) -->
+    <script>
+        // Lista oficial de los 19 departamentos digitales inspirados en Uruguay
+        const DEPARTMENTS = [
+            "Artigas", "Canelones", "Cerro Largo", "Colonia", "Durazno",
+            "Flores", "Florida", "Lavalleja", "Maldonado", "Montevideo",
+            "Paysandú", "Río Negro", "Rivera", "Rocha", "Salto",
+            "San José", "Soriano", "Tacuarembó", "Treinta y Tres"
+        ];
+
+        // Estado inicial limpio (Etapa Fundacional sin datos precargados)
+        let citizens = [];
+        let laws = [];
+        let selectedCitizen = null;
+
+        // Inicialización segura
+        function initApp() {
+            try {
+                const savedCitizens = localStorage.getItem('rod_citizens_clean_v1');
+                citizens = savedCitizens ? JSON.parse(savedCitizens) : [];
+            } catch (e) {
+                citizens = [];
+            }
+
+            try {
+                const savedLaws = localStorage.getItem('rod_laws_clean_v1');
+                laws = savedLaws ? JSON.parse(savedLaws) : [];
+            } catch (e) {
+                laws = [];
+            }
+
+            selectedCitizen = citizens.length > 0 ? citizens[citizens.length - 1] : null;
+
+            populateDepartmentSelect();
+            buildMap();
+            updateAllCounters();
+            renderCedula(selectedCitizen);
+            renderCitizenDirectory();
+            renderDepartmentsGrid();
+            renderMiniDepartment();
+            renderLaws();
+
+            const deptSelect = document.getElementById('citizen-dept');
+            deptSelect.addEventListener('change', () => renderMiniDepartment(deptSelect.value));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('rod_citizens_clean_v1', JSON.stringify(citizens));
+                localStorage.setItem('rod_laws_clean_v1', JSON.stringify(laws));
+            } catch (e) {
+                console.warn("No se pudo guardar en localStorage:", e);
+            }
+        }
+
+        // Navegación SPA entre secciones
+        function navigateTo(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.spa-section').forEach(sec => sec.classList.add('hidden'));
+            // Mostrar la seleccionada
+            const target = document.getElementById(`sec-${sectionId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Actualizar estado activo en botones desktop
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === sectionId) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-gray-300');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-gray-300');
+                }
+            });
+
+            // Actualizar estado activo en menú móvil y cerrarlo
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === sectionId) {
+                    btn.classList.add('bg-rod-gold/20', 'text-rod-goldLight');
+                    btn.classList.remove('text-gray-200');
+                } else {
+                    btn.classList.remove('bg-rod-gold/20', 'text-rod-goldLight');
+                    btn.classList.add('text-gray-200');
+                }
+            });
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Notificación Toast institucional
+        function showToast(title, message, type = 'gold') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'error' ? 'border-red-400 bg-red-950/95' : 'border-rod-gold bg-rod-blue/95';
+            toast.className = `pointer-events-auto border ${borderClass} text-white px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <div class="font-bold text-xs uppercase tracking-wider text-rod-goldLight">${title}</div>
+                <div class="text-sm text-gray-200 mt-0.5">${message}</div>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Llenar selector de los 19 departamentos
+        function populateDepartmentSelect() {
+            const select = document.getElementById('citizen-dept');
+            select.innerHTML = DEPARTMENTS.map(dept => `<option value="${dept}">${dept} Digital</option>`).join('');
+        }
+
+        // Formatear número correlativo ROD-000001
+        function formatRodId(num) {
+            return `ROD-${String(num).padStart(6, '0')}`;
+        }
+
+        // Registro de nuevo ciudadano ficticio
+        function handleCitizenRegister(event) {
+            event.preventDefault();
+            const rawAlias = document.getElementById('citizen-alias').value.trim().toUpperCase();
+            const cleanAlias = rawAlias.replace(/[^A-Z0-9_]/g, '');
+
+            if (cleanAlias.length < 3) {
+                showToast('Error de validación', 'El apodo ficticio debe tener al menos 3 caracteres válidos (letras, números o guion bajo).', 'error');
+                return;
+            }
+
+            if (citizens.some(c => c.alias === cleanAlias)) {
+                showToast('Apodo ya registrado', 'Ese seudónimo ya tiene una ciudadanía asignada. Elegí otro apodo ficticio.', 'error');
+                return;
+            }
+
+            const dept = document.getElementById('citizen-dept').value;
+            const party = document.getElementById('citizen-party').value;
+            const newId = formatRodId(citizens.length + 1);
+
+            const newCitizen = {
+                id: newId,
+                alias: cleanAlias,
+                dept: dept,
+                party: party,
+                pod: 100
+            };
+
+            citizens.push(newCitizen);
+            selectedCitizen = newCitizen;
+            saveState();
+
+            // Actualizar interfaz
+            updateAllCounters();
+            renderCedula(newCitizen);
+            renderCitizenDirectory();
+            renderDepartmentsGrid();
+            renderMiniDepartment(dept);
+
+            document.getElementById('register-form').reset();
+            showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${cleanAlias}. Tu número oficial ficticio es ${newId}.`);
+        }
+
+        // Renderizar datos en la Cédula Digital
+        function renderCedula(citizen) {
+            if (!citizen) {
+                document.getElementById('card-id').textContent = 'ROD-000001';
+                document.getElementById('card-alias').textContent = 'SIN REGISTRAR';
+                document.getElementById('card-dept').textContent = 'A definir';
+                document.getElementById('card-party').textContent = 'Independiente';
+                return;
+            }
+            document.getElementById('card-id').textContent = citizen.id;
+            document.getElementById('card-alias').textContent = citizen.alias;
+            document.getElementById('card-dept').textContent = `${citizen.dept} Digital`;
+            document.getElementById('card-party').textContent = citizen.party;
+        }
+
+        // ---------- Mapa geográfico de Uruguay ----------
+        function bboxFromPath(d) {
+            const nums = (d.match(/-?\d+\.?\d*/g) || []).map(Number);
+            const xs = [], ys = [];
+            for (let i = 0; i < nums.length - 1; i += 2) { xs.push(nums[i]); ys.push(nums[i + 1]); }
+            return {
+                minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs),
+                minY: Math.min.apply(null, ys), maxY: Math.max.apply(null, ys)
+            };
+        }
+
+        function buildMap() {
+            document.getElementById('uy-outline').setAttribute('d', UY_MAP.outline);
+            const g = document.getElementById('uy-depts');
+            g.innerHTML = UY_MAP.paths.map(p => `
+                <path class="uy-dept" data-dept="${p.dept}" d="${p.d}"
+                    fill="rgba(15,35,66,0.88)" stroke="#D4AF37" stroke-width="1.6"
+                    style="cursor:pointer;transition:fill .35s ease,stroke .35s ease">
+                    <title>${p.dept} Digital</title>
+                </path>
+            `).join('');
+            g.querySelectorAll('.uy-dept').forEach(path => {
+                path.addEventListener('click', () => {
+                    document.getElementById('citizen-dept').value = path.dataset.dept;
+                    renderMiniDepartment(path.dataset.dept);
+                });
+            });
+        }
+
+        // Mini departamento: cada ciudadano se ubica en su departamento del mapa
+        function renderMiniDepartment(deptOverride) {
+            const dept = deptOverride || (selectedCitizen ? selectedCitizen.dept : DEPARTMENTS[0]);
+            const count = citizens.filter(c => c.dept === dept).length;
+            const capacity = 10;
+
+            document.getElementById('mini-dept-badge').textContent = `${dept} Digital`;
+            document.getElementById('mini-dept-count').textContent = `${count} habitante${count === 1 ? '' : 's'} en ${dept}`;
+            document.getElementById('mini-dept-bar').style.width = `${Math.min(100, (count / capacity) * 100)}%`;
+
+            const counts = {};
+            UY_MAP.paths.forEach(p => { counts[p.dept] = citizens.filter(c => c.dept === p.dept).length; });
+
+            document.querySelectorAll('#uy-depts .uy-dept').forEach(path => {
+                const d = path.dataset.dept;
+                const n = counts[d] || 0;
+                const alpha = n ? Math.min(0.82, 0.3 + n * 0.12) : 0;
+                path.setAttribute('fill', n ? `rgba(212,175,55,${alpha})` : 'rgba(15,35,66,0.88)');
+                path.setAttribute('stroke', d === dept ? '#F3C64F' : '#D4AF37');
+                path.setAttribute('stroke-width', d === dept ? '3' : '1.6');
+            });
+
+            const usersG = document.getElementById('uy-users');
+            usersG.innerHTML = '';
+            UY_MAP.paths.forEach(p => {
+                const list = citizens.filter(c => c.dept === p.dept);
+                if (!list.length) return;
+                const b = bboxFromPath(p.d);
+                const cx = (b.minX + b.maxX) / 2;
+                const cy = (b.minY + b.maxY) / 2;
+                const rx = Math.max(8, (b.maxX - b.minX) * 0.2);
+                const ry = Math.max(8, (b.maxY - b.minY) * 0.2);
+                list.forEach((c, i) => {
+                    const seed = (c.id.charCodeAt(c.id.length - 1) + i * 37) % 360;
+                    const ang = seed * Math.PI / 180;
+                    const x = cx + Math.cos(ang) * rx * (0.35 + (i % 4) * 0.2);
+                    const y = cy + Math.sin(ang) * ry * (0.35 + (i % 3) * 0.22);
+                    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    dot.setAttribute('cx', x.toFixed(1));
+                    dot.setAttribute('cy', y.toFixed(1));
+                    dot.setAttribute('r', '8');
+                    dot.setAttribute('fill', '#F3C64F');
+                    dot.setAttribute('stroke', '#0A1628');
+                    dot.setAttribute('stroke-width', '1.5');
+                    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                    title.textContent = `${c.alias} · ${c.dept}`;
+                    dot.appendChild(title);
+                    usersG.appendChild(dot);
+                });
+            });
+        }
+
+        // Renderizar directorio/padrón de ciudadanos
+        function renderCitizenDirectory() {
+            const query = document.getElementById('search-citizen').value.trim().toUpperCase();
+            const listEl = document.getElementById('citizen-directory-list');
+
+            if (citizens.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-gray-400 py-4 text-center border border-dashed border-rod-gold/25 rounded-xl">Aún no hay ciudadanos registrados. ¡Completá el formulario para emitir el número ROD-000001!</div>`;
+                return;
+            }
+
+            const filtered = citizens.filter(c =>
+                c.alias.includes(query) || c.id.includes(query) || c.dept.toUpperCase().includes(query)
+            ).slice().reverse();
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-gray-400 py-3 text-center">No se encontraron ciudadanos con ese criterio.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => `
+                <button onclick="selectCitizenFromList('${c.id}')"
+                    class="w-full text-left px-3.5 py-2.5 rounded-xl bg-rod-navy/80 hover:bg-rod-slate border ${selectedCitizen && selectedCitizen.id === c.id ? 'border-rod-goldLight' : 'border-rod-gold/20'} transition flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-mono font-bold text-xs text-rod-goldLight">${c.id}</span>
+                        <span class="font-mono font-semibold text-sm text-white ml-2">${c.alias}</span>
+                    </div>
+                    <span class="text-xs text-gray-400">${c.dept}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectCitizenFromList(id) {
+            const found = citizens.find(c => c.id === id);
+            if (found) {
+                selectedCitizen = found;
+                renderCedula(found);
+                renderCitizenDirectory();
+                renderMiniDepartment(found.dept);
+            }
+        }
+
+        // Generar y descargar imagen PNG de la Cédula Digital usando Canvas
+        function downloadCedulaPNG() {
+            if (!selectedCitizen) {
+                showToast('Sin cédula emitida', 'Primero registrá un apodo ficticio para generar tu cédula digital.', 'error');
+                return;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 540;
+            const ctx = canvas.getContext('2d');
+
+            // Fondo degradado azul institucional
+            const grad = ctx.createLinearGradient(0, 0, 900, 540);
+            grad.addColorStop(0, '#17315A');
+            grad.addColorStop(1, '#0A1628');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 900, 540);
+
+            // Borde dorado
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(16, 16, 868, 508);
+
+            // Encabezado
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 28px Georgia, serif';
+            ctx.fillText('REPÚBLICA ORIENTAL DIGITAL', 45, 72);
+
+            ctx.fillStyle = '#F3C64F';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('CÉDULA DE IDENTIDAD VIRTUAL • PROYECTO DE ENTRETENIMIENTO', 45, 100);
+
+            // Línea divisoria
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(45, 120);
+            ctx.lineTo(855, 120);
+            ctx.stroke();
+
+            // Recuadro Avatar
+            ctx.fillStyle = '#0A1628';
+            ctx.fillRect(45, 150, 180, 210);
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(45, 150, 180, 210);
+
+            // Sol digital estilizado dentro del avatar
+            ctx.fillStyle = '#D4AF37';
+            ctx.beginPath();
+            ctx.arc(135, 240, 42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0F2342';
+            ctx.fillRect(102, 226, 66, 22);
+            ctx.fillStyle = '#F3C64F';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText('AVATAR ROD', 92, 335);
+
+            // Datos del ciudadano
+            ctx.fillStyle = '#9CA3AF';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('N° IDENTIFICADOR DIGITAL', 260, 175);
+            ctx.fillStyle = '#F3C64F';
+            ctx.font = 'bold 40px monospace';
+            ctx.fillText(selectedCitizen.id, 260, 218);
+
+            ctx.fillStyle = '#9CA3AF';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('APODO CIUDADANO FICTICIO', 260, 262);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 28px monospace';
+            ctx.fillText(selectedCitizen.alias, 260, 296);
+
+            ctx.fillStyle = '#9CA3AF';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('DEPARTAMENTO VIRTUAL', 260, 338);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(`${selectedCitizen.dept} Digital`, 260, 366);
+
+            ctx.fillStyle = '#9CA3AF';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('AFILIACIÓN', 580, 338);
+            ctx.fillStyle = '#E5E7EB';
+            ctx.font = '18px sans-serif';
+            ctx.fillText(selectedCitizen.party, 580, 366);
+
+            // Banner inferior obligatorio
+            ctx.fillStyle = '#450A0A';
+            ctx.fillRect(45, 430, 810, 52);
+            ctx.strokeStyle = '#F87171';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(45, 430, 810, 52);
+
+            ctx.fillStyle = '#FECACA';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DOCUMENTO FICTICIO. SIN VALIDEZ OFICIAL.', 450, 463);
+
+            // Descarga
+            const link = document.createElement('a');
+            link.download = `${selectedCitizen.id}_${selectedCitizen.alias}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast('Cédula Descargada', `Se guardó la imagen de tu documento ficticio (${selectedCitizen.id}).`);
+        }
+
+        // Actualizar contadores globales (Inicio y Corte Electoral)
+        function updateAllCounters() {
+            const total = citizens.length;
+            const goal = 100;
+            const pct = Math.min(100, Math.round((total / goal) * 100));
+            const remaining = Math.max(0, goal - total);
+
+            document.getElementById('hero-citizen-count').textContent = total;
+            document.getElementById('hero-goal-pct').textContent = `${pct}% (${total} / ${goal})`;
+            document.getElementById('hero-goal-bar').style.width = `${pct}%`;
+            document.getElementById('election-remaining').textContent = remaining;
+        }
+
+        // Renderizar grilla de los 19 departamentos
+        function renderDepartmentsGrid() {
+            const grid = document.getElementById('departments-grid');
+            grid.innerHTML = DEPARTMENTS.map(dept => {
+                const count = citizens.filter(c => c.dept === dept).length;
+                return `
+                    <div class="card-glass rounded-xl p-4 flex flex-col justify-between hover:border-rod-gold transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white text-base">${dept}</span>
+                            <span class="font-mono text-xs px-2 py-0.5 rounded bg-rod-gold/20 text-rod-goldLight font-bold">${count} hab.</span>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-rod-gold/15 flex items-center justify-between text-xs text-gray-400">
+                            <span>Intendente: Vacante</span>
+                            <span class="text-amber-300">En espera</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Renderizar leyes del Parlamento Digital (estado inicial vacío)
+        function renderLaws() {
+            const container = document.getElementById('laws-container');
+            if (laws.length === 0) {
+                container.innerHTML = `
+                    <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
+                        <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Sesiones aún no iniciadas</div>
+                        <h3 class="text-lg font-bold text-white">Sin propuestas de ley todavía</h3>
+                        <p class="text-sm text-gray-400 max-w-xl mx-auto">
+                            El Parlamento Digital abrirá la presentación y votación de proyectos de ley una vez conformada la comunidad inicial.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+        }
+
+        // Arrancar al cargar la ventana
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
