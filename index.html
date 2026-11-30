@@ -770,7 +770,9 @@
         }
 
         // Navegación SPA entre secciones
-        function navigateTo(sectionId) {
+        function navigateTo(sectionId, fromHash = false) {
+            // Reflejar la sección en la URL para poder compartir el enlace
+            if (!fromHash && history.replaceState) history.replaceState(null, '', `#${sectionId}`);
             // Ocultar todas las secciones
             document.querySelectorAll('.spa-section').forEach(sec => sec.classList.add('hidden'));
             // Mostrar la seleccionada
@@ -799,7 +801,7 @@
                 }
             });
             document.getElementById('mobile-menu').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: fromHash ? 'auto' : 'smooth' });
         }
 
         function toggleMobileMenu() {
@@ -1181,7 +1183,29 @@
         // Arrancar al cargar la ventana
         window.onload = function() {
             initApp();
+            openSectionFromHash();
         };
+
+        // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
+        const HASH_ALIASES = { registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia' };
+        function openSectionFromHash() {
+            const key = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
+            if (!key) return;
+            const sectionId = HASH_ALIASES[key] || key;
+            if (!document.getElementById(`sec-${sectionId}`)) return;
+            navigateTo(sectionId, true);
+            if (key === 'registro') {
+                const form = document.getElementById('register-form');
+                const card = form && (form.closest('.rounded-2xl, .rounded-xl') || form);
+                const header = document.querySelector('header');
+                const offset = (header && getComputedStyle(header).position.match(/sticky|fixed/) ? header.offsetHeight : 0) + 16;
+                if (card) {
+                    card.style.scrollMarginTop = `${offset}px`;
+                    setTimeout(() => card.scrollIntoView({ behavior: 'auto', block: 'start' }), 350);
+                }
+            }
+        }
+        window.addEventListener('hashchange', openSectionFromHash);
     </script>
 </body>
 </html>
