@@ -6,7 +6,7 @@ Web **estática, gratuita y sin dominio propio**, inspirada en el portal adjunto
 https://<tu-usuario>.github.io/rod-portal/
 ```
 
-> **Aviso:** La República Oriental Digital es un proyecto ficticio de entretenimiento y simulación política. No es un Estado ni una institución pública. No solicita datos personales reales. Todo funciona en el navegador (`localStorage`); no hay servidor ni base de datos.
+> **Aviso:** La República Oriental Digital es un proyecto ficticio de entretenimiento y simulación política. No es un Estado ni una institución pública. No solicita datos personales reales. El padrón ficticio (apodo, departamento y afiliación) es público y se guarda en Supabase.
 
 ## Funciones
 
@@ -45,6 +45,15 @@ Abre `http://localhost:8000`.
 
 La geometría de los 19 departamentos se adaptó de **“Uruguay departments.svg”** (NielsF, Wikimedia Commons), bajo licencia **CC BY-SA 3.0 / GFDL**. El archivo `map-data.js` contiene los trazados SVG; el resto del diseño y la lógica son propios del proyecto ROD.
 
-## Nota sobre el contador
+## Padrón público compartido (Supabase)
 
-GitHub Pages es alojamiento estático: **no hay backend compartido**. El contador y los departamentos se guardan en el `localStorage` de cada visitante, así que cada persona ve sus propios registros. Para un contador global real haría falta un servicio externo o un servidor (no gratuito sin configuración adicional).
+Los registros se guardan en una base de datos gratuita de **Supabase**, así que el contador, el padrón, el mapa y los departamentos son **los mismos para todos los visitantes** y se actualizan en vivo.
+
+- La tabla y sus reglas están en [`supabase-setup.sql`](supabase-setup.sql) (se ejecuta una vez en Supabase → SQL Editor).
+- Los visitantes solo pueden **leer** el padrón y **registrarse**; no pueden editar ni borrar registros.
+- La página usa solo la clave pública (`sb_publishable_…`). **Nunca** pongas la clave `sb_secret_…` en el código.
+- El número `ROD-000001`, `ROD-000002`, … sigue el orden de registro.
+- Para borrar registros (por ejemplo, apodos ofensivos), usa Supabase → Table Editor → `citizens`.
+- Supabase pausa los proyectos gratuitos tras 7 días sin actividad; se reactivan desde el panel.
+
+Las leyes del Parlamento siguen guardándose solo en el navegador de cada visitante (`localStorage`).
