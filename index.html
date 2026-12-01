@@ -6,6 +6,8 @@
     <title>República Oriental Digital (ROD) — Proyecto Ficticio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase: padrón público compartido -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts: Inter y Cinzel para detalles institucionales -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -692,7 +694,7 @@
                     «La República Oriental Digital (ROD) es un proyecto independiente de entretenimiento, participación comunitaria y simulación política. No constituye un Estado, organismo gubernamental, partido político oficial ni institución pública de la República Oriental del Uruguay. Sus ciudadanos, autoridades, documentos, elecciones, instituciones y moneda son exclusivamente ficticios y carecen de validez legal u oficial. La participación es voluntaria y gratuita».
                 </p>
                 <p class="text-xs text-gray-400 leading-relaxed">
-                    <strong>Protección de Datos (Buenas Prácticas Ley N° 18.331):</strong> Este portal funciona localmente en tu navegador sin enviar datos personales a servidores externos. Se prohíbe expresamente el ingreso de nombres reales, documentos de identidad oficiales, correos electrónicos o fotografías personales.
+                    <strong>Protección de Datos (Buenas Prácticas Ley N° 18.331):</strong> El padrón ficticio es público: el apodo, el departamento y la afiliación ficticia que elijas se guardan en una base de datos externa (Supabase) y cualquier visitante puede verlos. No se recogen nombres, correos ni ningún otro dato personal. Se prohíbe expresamente el ingreso de nombres reales, documentos de identidad oficiales, correos electrónicos o fotografías personales.
                 </p>
             </div>
         </section>
@@ -729,14 +731,91 @@
         let laws = [];
         let selectedCitizen = null;
 
+        // ---------- Padrón público compartido (Supabase) ----------
+        // Claves públicas (publishable): pensadas para ir en la página.
+        // Las reglas de la base solo permiten leer y registrarse; nadie puede editar ni borrar.
+        const SUPABASE_URL = 'https://rfwrhoktawwtrjioaqiu.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_d_tYhrjotBGhkPqH58qB3Q_8ZZYlRK6';
+        const MY_CITIZEN_KEY = 'rod_my_citizen_v2';
+        let db = null;
+        try {
+            db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+        } catch (e) {
+            console.warn('No se pudo iniciar Supabase:', e);
+        }
+
+        function rowToCitizen(row) {
+            return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, pod: 100 };
+        }
+
+        function addCitizenRow(row) {
+            if (citizens.some(c => c.num === row.num)) return false;
+            citizens.push(rowToCitizen(row));
+            citizens.sort((a, b) => a.num - b.num);
+            // Número correlativo según el orden de registro (sin huecos aunque falle algún intento)
+            citizens.forEach((c, i) => { c.id = formatRodId(i + 1); });
+            return true;
+        }
+
+        function renderCitizenViews() {
+            updateAllCounters();
+            renderCitizenDirectory();
+            renderDepartmentsGrid();
+            renderMiniDepartment(document.getElementById('citizen-dept').value || undefined);
+        }
+
+        async function loadCitizens() {
+            if (!db) {
+                showToast('Sin conexión al padrón', 'No se pudo cargar el padrón público. Revisá tu conexión e intentá recargar.', 'error');
+                return;
+            }
+            const all = [];
+            const PAGE = 1000;
+            for (let from = 0; ; from += PAGE) {
+                const { data, error } = await db.from('citizens')
+                    .select('num, alias, dept, party')
+                    .order('num', { ascending: true })
+                    .range(from, from + PAGE - 1);
+                if (error) {
+                    console.warn('Error al cargar el padrón:', error);
+                    showToast('Sin conexión al padrón', 'No se pudo cargar el padrón público. Intentá recargar la página.', 'error');
+                    return;
+                }
+                all.push(...data);
+                if (data.length < PAGE) break;
+            }
+            citizens = all.map((row, i) => ({ ...rowToCitizen(row), id: formatRodId(i + 1) }));
+
+            if (!padronLoadedOnce) {
+                // Primera carga: mostrar la cédula propia de este navegador, si la hay
+                padronLoadedOnce = true;
+                const myAlias = localStorage.getItem(MY_CITIZEN_KEY);
+                const mine = myAlias && citizens.find(c => c.alias === myAlias);
+                if (mine) {
+                    selectedCitizen = mine;
+                    renderCedula(mine);
+                }
+            } else if (selectedCitizen) {
+                selectedCitizen = citizens.find(c => c.num === selectedCitizen.num) || selectedCitizen;
+            }
+            renderCitizenViews();
+        }
+        let padronLoadedOnce = false;
+
+        function subscribeToCitizens() {
+            if (!db) return;
+            db.channel('padron-publico')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'citizens' }, payload => {
+                    if (addCitizenRow(payload.new)) renderCitizenViews();
+                })
+                .subscribe();
+            // Respaldo: refrescar cada 30 s por si la conexión en vivo se corta
+            setInterval(() => { if (!document.hidden) loadCitizens(); }, 30000);
+        }
+
         // Inicialización segura
         function initApp() {
-            try {
-                const savedCitizens = localStorage.getItem('rod_citizens_clean_v1');
-                citizens = savedCitizens ? JSON.parse(savedCitizens) : [];
-            } catch (e) {
-                citizens = [];
-            }
+            citizens = [];
 
             try {
                 const savedLaws = localStorage.getItem('rod_laws_clean_v1');
@@ -758,11 +837,12 @@
 
             const deptSelect = document.getElementById('citizen-dept');
             deptSelect.addEventListener('change', () => renderMiniDepartment(deptSelect.value));
+
+            loadCitizens().then(subscribeToCitizens);
         }
 
         function saveState() {
             try {
-                localStorage.setItem('rod_citizens_clean_v1', JSON.stringify(citizens));
                 localStorage.setItem('rod_laws_clean_v1', JSON.stringify(laws));
             } catch (e) {
                 console.warn("No se pudo guardar en localStorage:", e);
@@ -843,8 +923,10 @@
         }
 
         // Registro de nuevo ciudadano ficticio
-        function handleCitizenRegister(event) {
+        let registering = false;
+        async function handleCitizenRegister(event) {
             event.preventDefault();
+            if (registering) return;
             const rawAlias = document.getElementById('citizen-alias').value.trim().toUpperCase();
             const cleanAlias = rawAlias.replace(/[^A-Z0-9_]/g, '');
 
@@ -858,31 +940,60 @@
                 return;
             }
 
+            if (cleanAlias.length > 22) {
+                showToast('Error de validación', 'El apodo ficticio puede tener como máximo 22 caracteres.', 'error');
+                return;
+            }
+
+            if (!db) {
+                showToast('Sin conexión al padrón', 'No se pudo conectar con el padrón público. Recargá la página e intentá de nuevo.', 'error');
+                return;
+            }
+
             const dept = document.getElementById('citizen-dept').value;
             const party = document.getElementById('citizen-party').value;
-            const newId = formatRodId(citizens.length + 1);
 
-            const newCitizen = {
-                id: newId,
-                alias: cleanAlias,
-                dept: dept,
-                party: party,
-                pod: 100
-            };
+            const form = document.getElementById('register-form');
+            const submitBtn = form.querySelector('button[type="submit"], button:not([type])');
+            const submitText = submitBtn ? submitBtn.innerHTML : '';
+            registering = true;
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Emitiendo cédula…'; }
 
-            citizens.push(newCitizen);
-            selectedCitizen = newCitizen;
-            saveState();
+            try {
+                // La base de datos asigna el número correlativo (sin repetidos)
+                const { data, error } = await db.from('citizens')
+                    .insert({ alias: cleanAlias, dept: dept, party: party })
+                    .select('num, alias, dept, party')
+                    .single();
 
-            // Actualizar interfaz
-            updateAllCounters();
-            renderCedula(newCitizen);
-            renderCitizenDirectory();
-            renderDepartmentsGrid();
-            renderMiniDepartment(dept);
+                if (error) {
+                    if (error.code === '23505') {
+                        showToast('Apodo ya registrado', 'Ese seudónimo ya tiene una ciudadanía asignada. Elegí otro apodo ficticio.', 'error');
+                    } else {
+                        console.warn('Error al registrar:', error);
+                        showToast('No se pudo registrar', 'Hubo un problema al conectar con el padrón público. Intentá de nuevo en unos segundos.', 'error');
+                    }
+                    return;
+                }
 
-            document.getElementById('register-form').reset();
-            showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${cleanAlias}. Tu número oficial ficticio es ${newId}.`);
+                // Recargar el padrón completo para que el número correlativo sea el definitivo
+                await loadCitizens();
+                addCitizenRow(data);
+                const newCitizen = citizens.find(c => c.num === data.num);
+                selectedCitizen = newCitizen;
+                try { localStorage.setItem(MY_CITIZEN_KEY, newCitizen.alias); } catch (e) {}
+
+                // Actualizar interfaz
+                renderCedula(newCitizen);
+                form.reset();
+                document.getElementById('citizen-dept').value = dept;
+                renderCitizenViews();
+                renderMiniDepartment(dept);
+                showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${newCitizen.alias}. Tu número oficial ficticio es ${newCitizen.id}.`);
+            } finally {
+                registering = false;
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitText; }
+            }
         }
 
         // Renderizar datos en la Cédula Digital
