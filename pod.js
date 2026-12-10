@@ -45,7 +45,9 @@
         actividad_invalida: 'Esta actividad ya no está disponible.',
         ya_cobrada: 'Ya cobraste la recompensa de esta actividad.',
         reproduccion_invalida: 'No se encontró el registro de reproducción. Volvé a reproducir el video.',
-        reproduccion_incompleta: 'Todavía no se completó el tiempo de reproducción.',
+        reproduccion_incompleta: 'Todavía no pasó el tiempo del video.',
+        reproduccion_invalida: 'No se encontró el registro del video. Volvé a abrirlo desde aquí.',
+        codigo_incorrecto: 'El código no coincide con el que aparece en el video.',
         limite_diario: 'Llegaste al límite diario de videos con recompensa. ¡Volvé mañana!',
         demasiados_intentos: 'Demasiados intentos en poco tiempo. Esperá un rato.',
         falta_usuario: 'Indicá tu usuario en la plataforma donde comentaste.',
@@ -57,7 +59,7 @@
         ya_canjeado: 'Ya tenés este premio canjeado.',
         sin_recompensa: 'Esta actividad no entrega POD.',
         admin_invalido: 'Clave de administración incorrecta.',
-        video_incompleto: 'Para un video de YouTube indicá el enlace y la duración.',
+        video_incompleto: 'Para un video indicá el enlace y la duración (en segundos).',
         revision_invalida: 'Esa participación ya fue revisada.',
         monto_invalido: 'Monto inválido.',
         billetera_inexistente: 'Ese ciudadano todavía no activó su billetera.',
@@ -310,8 +312,7 @@
             </div>`}
             <div class="card-glass rounded-2xl p-5 text-xs text-gray-300 space-y-2">
                 <div class="font-bold text-rod-goldLight uppercase tracking-wider">Cómo se valida cada actividad</div>
-                <p><strong>Videos de YouTube:</strong> el reproductor integrado registra el inicio y el final. Los POD se acreditan cuando el servidor comprueba que pasó el tiempo real del video, una sola vez por video y con un límite diario.</p>
-                <p><strong>TikTok:</strong> se muestran para ver y comentar en la app; ROD no puede saber quién los vio completos, por eso no pagan por reproducción.</p>
+                <p><strong>Videos de YouTube y TikTok:</strong> tocás «Ver en YouTube/TikTok», mirás el video completo en la app y volvés a ROD. El servidor cuenta el tiempo desde que lo abriste y, si el video tiene código, te pide el código que aparece al final. Se cobra una sola vez por video, con un límite diario.</p>
                 <p><strong>Comentarios y desafíos:</strong> se publica un código junto al video. Enviás tu usuario y el código, y la administración revisa la participación antes de acreditar.</p>
                 <p class="text-gray-400">Comentá con naturalidad y respetando las normas de YouTube y TikTok: no se premian comentarios repetidos, spam ni interacciones artificiales.</p>
             </div>`;
@@ -348,128 +349,131 @@
     }
 
     function openActivity(a) {
-        if (a.kind === 'video' && a.platform === 'youtube') return openYouTubeVideo(a);
-        if (a.kind === 'video') {
-            openModal(`
-                <div class="space-y-4">
-                    <div class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">${esc(PLATFORM_LABEL[a.platform])} · Video</div>
-                    <h3 class="font-serif text-2xl font-bold text-white">${esc(a.title)}</h3>
-                    ${a.description ? `<p class="text-sm text-gray-300 whitespace-pre-line">${esc(a.description)}</p>` : ''}
-                    ${tiktokEmbedHTML(a)}
-                    <p class="text-xs text-gray-400">Los videos de TikTok no entregan POD por reproducción: la plataforma no permite verificar quién los vio completos.</p>
-                </div>`);
-            return;
-        }
+        if (a.kind === 'video') return openExternalVideo(a);
         openSubmission(a);
     }
 
-    function openYouTubeVideo(a) {
-        const track = { viewId: null, watched: new Set(), lastT: -1, timer: null, claiming: false, done: a.done, retry: null, player: null };
+    // Reproducciones abiertas (se guardan para que el ciudadano pueda ir a la
+    // app de TikTok/YouTube y volver aunque la página se recargue)
+    const VIEWS_KEY = 'rod_pod_views_v1';
+    function loadViews() { try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}'); } catch (e) { return {}; } }
+    function saveView(activityId, v) {
+        const all = loadViews();
+        if (v) all[activityId] = v; else delete all[activityId];
+        try { localStorage.setItem(VIEWS_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+    function getView(a) {
+        const v = loadViews()[a.id];
+        if (!v || !state.token || v.token !== state.token.slice(0, 8) || Date.now() - v.t > 864e5) return null;
+        return v;
+    }
+
+    function openExternalVideo(a) {
+        const where = PLATFORM_LABEL[a.platform] || 'la plataforma';
+        const url = safeUrl(a.url) || (a.platform === 'youtube' && a.video_id ? `https://www.youtube.com/watch?v=${encodeURIComponent(a.video_id)}` : null);
+        const needSecs = Math.max(10, Math.floor((a.duration_seconds || 10) * 0.9));
         const canEarn = !!state.token && a.reward > 0 && !a.done;
+        const ui = { timer: null, closed: false, starting: false };
+
         openModal(`
             <div class="space-y-4">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">YouTube · Video</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">${esc(where)} · Video</span>
                     ${a.reward > 0 ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded gold-gradient text-rod-navy">+${a.reward} POD</span>` : ''}
                 </div>
                 <h3 class="font-serif text-xl sm:text-2xl font-bold text-white pr-8">${esc(a.title)}</h3>
-                <div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-rod-gold/30"><div id="pod-yt-player" class="w-full h-full"></div></div>
-                <div class="space-y-1.5">
-                    <div class="flex justify-between text-xs"><span class="text-gray-300">Reproducción verificada</span><span id="pod-yt-pct" class="font-mono text-rod-goldLight">0%</span></div>
-                    <div class="w-full bg-rod-slate rounded-full h-2.5 overflow-hidden border border-rod-gold/20"><div id="pod-yt-bar" class="gold-gradient h-full rounded-full transition-all" style="width:0%"></div></div>
-                    <p id="pod-yt-msg" class="text-xs text-gray-400">${a.done ? '✓ Ya cobraste este video. Podés volver a verlo cuando quieras.'
-                        : !state.token ? 'Activá tu billetera en la sección Billetera para cobrar POD por este video.'
-                        : a.reward > 0 ? 'Miralo completo a velocidad normal, sin adelantar. Al terminar se acreditan los POD automáticamente.' : 'Este video no entrega POD.'}</p>
+                ${a.description ? `<p class="text-sm text-gray-300 whitespace-pre-line">${esc(a.description)}</p>` : ''}
+                ${a.done ? `<p class="text-sm text-emerald-300 font-semibold">✓ Ya cobraste este video. Podés volver a verlo cuando quieras.</p>` : ''}
+                ${!state.token && a.reward > 0 ? `<p class="text-sm text-amber-300">Activá tu billetera en la sección <a href="#billetera" class="underline">Billetera</a> para cobrar POD por este video.</p>` : ''}
+                <ol class="text-sm text-gray-300 space-y-1 list-decimal list-inside ${canEarn ? '' : 'hidden'}">
+                    <li>Tocá <strong>Ver en ${esc(where)}</strong> y miralo completo.</li>
+                    ${a.needs_code ? '<li>Anotá el <strong>código</strong> que aparece en el video.</li>' : ''}
+                    <li>Volvé a esta página y tocá <strong>Cobrar</strong>.</li>
+                </ol>
+                ${url ? `<a id="pod-ext-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full ${a.platform === 'tiktok' ? 'bg-black border border-white/30' : 'bg-red-600'} text-white font-bold py-3.5 rounded-xl hover:opacity-90 text-base">▶ Ver en ${esc(where)}</a>`
+                      : '<p class="text-sm text-red-300">Este video no tiene enlace cargado.</p>'}
+                <div id="pod-ext-claim" class="${canEarn ? '' : 'hidden'} space-y-3 bg-rod-navy/60 rounded-xl p-4 border border-rod-gold/20">
+                    <p id="pod-ext-msg" class="text-sm text-gray-300">Cuando abras el video empieza a contar el tiempo (${Math.ceil(needSecs / 60) > 1 ? `unos ${Math.ceil(needSecs / 60)} minutos` : `${needSecs} segundos`}).</p>
+                    ${a.needs_code ? `<input id="pod-ext-code" maxlength="40" placeholder="Código del video" class="w-full px-3 py-2.5 rounded-xl bg-rod-navy border border-rod-gold/40 text-white font-mono uppercase placeholder-gray-500 focus:outline-none focus:border-rod-goldLight">` : ''}
+                    <button type="button" id="pod-ext-btn" disabled class="w-full py-3 rounded-xl font-bold bg-rod-navy text-gray-500 border border-rod-gold/15 cursor-not-allowed">Primero mirá el video</button>
                 </div>
-                ${a.description ? `<p class="text-sm text-gray-300 whitespace-pre-line border-t border-rod-gold/20 pt-3">${esc(a.description)}</p>` : ''}
-            </div>`, () => {
-                clearInterval(track.timer);
-                clearTimeout(track.retry);
-                try { track.player && track.player.destroy(); } catch (e) {}
-                track.closed = true;
-            });
+            </div>`, () => { ui.closed = true; clearInterval(ui.timer); });
 
-        const setMsg = (t, cls) => { const el = $('pod-yt-msg'); if (el) { el.textContent = t; el.className = `text-xs ${cls || 'text-gray-400'}`; } };
+        if (!canEarn) return;
+        const msg = $('pod-ext-msg'), btn = $('pod-ext-btn');
+        const setMsg = (t, cls) => { if (msg) { msg.textContent = t; msg.className = `text-sm ${cls || 'text-gray-300'}`; } };
+        const enable = (on, label) => {
+            btn.disabled = !on;
+            btn.textContent = label;
+            btn.className = `w-full py-3 rounded-xl font-bold ${on ? 'gold-gradient text-rod-navy hover:opacity-95' : 'bg-rod-navy text-gray-500 border border-rod-gold/15 cursor-not-allowed'}`;
+        };
+        const fmtLeft = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`;
 
-        async function claim() {
-            if (!canEarn || track.done || track.claiming || !track.viewId || track.closed) return;
-            track.claiming = true;
-            setMsg('Verificando reproducción con el servidor…', 'text-rod-goldLight');
+        function startCountdown() {
+            clearInterval(ui.timer);
+            const tick = () => {
+                const v = getView(a);
+                if (!v || ui.closed) return;
+                const left = Math.max(0, Math.ceil((v.t + needSecs * 1000 - Date.now()) / 1000));
+                if (left > 0) {
+                    setMsg(`Mirando el video en ${where}… podés cobrar en ${fmtLeft(left)}.`, 'text-rod-goldLight');
+                    enable(false, `Cobrar en ${fmtLeft(left)}`);
+                } else {
+                    setMsg(a.needs_code ? '¿Terminaste? Escribí el código que aparece en el video y cobrá tus POD.' : '¿Terminaste? Cobrá tus POD.', 'text-emerald-300');
+                    enable(true, `Ya lo terminé · Cobrar ${a.reward} POD`);
+                    clearInterval(ui.timer);
+                }
+            };
+            tick();
+            ui.timer = setInterval(tick, 1000);
+        }
+
+        if (getView(a)) startCountdown();
+
+        const openLink = $('pod-ext-open');
+        if (openLink) openLink.addEventListener('click', async () => {
+            // No se cancela el clic: el enlace se abre ya (evita bloqueos de ventanas emergentes)
+            if (getView(a) || ui.starting) return;
+            ui.starting = true;
             try {
-                const res = await rpc('pod_complete_video', { p_token: state.token, p_activity: a.id, p_view: track.viewId });
-                track.done = true;
+                const r = await rpc('pod_start_video', { p_token: state.token, p_activity: a.id });
+                saveView(a.id, { viewId: r.view_id, t: Date.now(), token: state.token.slice(0, 8) });
+                startCountdown();
+            } catch (error) {
+                setMsg(errMsg(error), 'text-red-300');
+            }
+            ui.starting = false;
+        });
+
+        btn.addEventListener('click', async () => {
+            const v = getView(a);
+            if (!v) return;
+            const codeEl = $('pod-ext-code');
+            if (codeEl && !codeEl.value.trim()) { setMsg('Escribí el código que aparece en el video.', 'text-amber-300'); codeEl.focus(); return; }
+            enable(false, 'Verificando…');
+            try {
+                const res = await rpc('pod_complete_video', { p_token: state.token, p_activity: a.id, p_view: v.viewId, p_code: codeEl ? codeEl.value : null });
+                saveView(a.id, null);
                 a.done = true;
-                setMsg(`✓ ¡Listo! Se acreditaron ${res.amount} POD. Saldo: ${fmtPod(res.balance)}.`, 'text-emerald-300 font-semibold');
-                showToast('¡POD acreditados!', `+${res.amount} POD por completar «${a.title}».`);
+                setMsg(`✓ ¡Listo! Se sumaron ${res.amount} POD a tu cuenta. Saldo: ${fmtPod(res.balance)}.`, 'text-emerald-300 font-semibold');
+                btn.classList.add('hidden');
+                if (codeEl) codeEl.classList.add('hidden');
+                showToast('¡POD acreditados!', `+${res.amount} POD por ver «${a.title}».`);
                 refreshMe().then(() => { renderVideos(); renderWallet(); });
             } catch (error) {
                 const code = errCode(error);
                 if (code === 'reproduccion_incompleta') {
-                    const secs = parseInt(((error.message || '').split(':')[1] || '15'), 10) || 15;
-                    setMsg(`El servidor todavía no registra el tiempo completo del video. Reintentando en ${secs} s… (si adelantaste o aceleraste el video, miralo de nuevo a velocidad normal)`, 'text-amber-300');
-                    track.retry = setTimeout(() => { track.claiming = false; claim(); }, (secs + 1) * 1000);
+                    const secs = parseInt(((error.message || '').split(':')[1] || '10'), 10) || 10;
+                    saveView(a.id, Object.assign({}, v, { t: Date.now() + secs * 1000 - needSecs * 1000 }));
+                    startCountdown();
                     return;
                 }
-                if (code === 'ya_cobrada') { track.done = true; a.done = true; }
+                if (code === 'reproduccion_invalida') saveView(a.id, null);
+                if (code === 'ya_cobrada') { a.done = true; saveView(a.id, null); }
                 setMsg(errMsg(error), code === 'ya_cobrada' ? 'text-emerald-300' : 'text-red-300');
+                enable(code === 'codigo_incorrecto', `Ya lo terminé · Cobrar ${a.reward} POD`);
+                if (code === 'reproduccion_invalida') enable(false, 'Volvé a abrir el video');
             }
-            track.claiming = false;
-        }
-
-        function tick() {
-            const p = track.player;
-            if (!p || typeof p.getCurrentTime !== 'function') return;
-            const t = p.getCurrentTime();
-            const dur = p.getDuration() || a.duration_seconds || 0;
-            const rate = (typeof p.getPlaybackRate === 'function' && p.getPlaybackRate()) || 1;
-            // Solo cuenta segundos vistos de forma continua y a velocidad normal (sin adelantar)
-            if (track.lastT >= 0 && t - track.lastT >= 0 && t - track.lastT <= 2.5 && rate <= 1) {
-                for (let s = Math.floor(track.lastT); s <= Math.floor(t); s++) track.watched.add(s);
-            }
-            track.lastT = t;
-            const pct = dur ? Math.min(100, Math.round(track.watched.size / Math.max(1, Math.floor(dur)) * 100)) : 0;
-            const bar = $('pod-yt-bar'), lbl = $('pod-yt-pct');
-            if (bar) bar.style.width = `${pct}%`;
-            if (lbl) lbl.textContent = `${pct}%`;
-            if (rate > 1 && canEarn && !track.done) setMsg('La reproducción acelerada no cuenta: volvé a velocidad normal.', 'text-amber-300');
-            if (pct >= 90) claim();
-        }
-
-        loadYouTubeAPI().then(YT => {
-            if (track.closed || !$('pod-yt-player')) return;
-            track.player = new YT.Player('pod-yt-player', {
-                videoId: a.video_id,
-                width: '100%', height: '100%',
-                playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
-                events: {
-                    onStateChange: async (ev) => {
-                        if (ev.data === YT.PlayerState.PLAYING) {
-                            track.lastT = track.player.getCurrentTime();
-                            clearInterval(track.timer);
-                            track.timer = setInterval(tick, 1000);
-                            if (canEarn && !track.viewId && !track.starting) {
-                                track.starting = true;
-                                try {
-                                    const r = await rpc('pod_start_video', { p_token: state.token, p_activity: a.id });
-                                    track.viewId = r.view_id;
-                                } catch (error) {
-                                    setMsg(errMsg(error), 'text-red-300');
-                                }
-                                track.starting = false;
-                            }
-                        } else {
-                            clearInterval(track.timer);
-                            if (ev.data === YT.PlayerState.ENDED) {
-                                tick();
-                                const dur = track.player.getDuration() || a.duration_seconds || 0;
-                                const pct = dur ? track.watched.size / Math.max(1, Math.floor(dur)) : 0;
-                                if (pct >= 0.85) claim();
-                                else if (canEarn && !track.done) setMsg('No se registró la reproducción completa (el video se adelantó). Volvé a mirarlo desde el principio sin adelantar.', 'text-amber-300');
-                            }
-                        }
-                    }
-                }
-            });
         });
     }
 
@@ -874,13 +878,13 @@
                     <div class="grid grid-cols-2 gap-3">
                         <label class="text-xs text-gray-300">Recompensa (POD)
                             <input name="reward" type="number" min="0" max="1000" value="${a.reward ?? 0}" class="${inputCls}"></label>
-                        <label class="text-xs text-gray-300">Duración (seg.) <span class="text-gray-500">YouTube</span>
+                        <label class="text-xs text-gray-300">Duración (seg.)
                             <div class="flex gap-1"><input name="duration" type="number" min="10" max="36000" value="${a.duration_seconds || ''}" class="${inputCls}"><button type="button" id="pod-act-dur" class="px-2 rounded-lg bg-rod-slate border border-rod-gold/30 text-xs whitespace-nowrap">Detectar</button></div></label>
                     </div>
                     <label class="block text-xs text-gray-300">Código de validación <span class="text-gray-500">(se publica en el video, no en la web)</span>
                         <input name="code" maxlength="40" value="${esc(a.code || '')}" placeholder="Ej: MATE2026" class="${inputCls} font-mono"></label>
                     <label class="flex items-center gap-2 text-sm text-gray-200"><input type="checkbox" name="active" ${a.active ? 'checked' : ''} class="accent-rod-gold"> Visible para los ciudadanos</label>
-                    <p class="text-[11px] text-gray-400">Sugerido: video de YouTube completo 10 POD · comentario externo 5 POD (con revisión) · desafío 20 POD. Los videos de TikTok no pagan por reproducción.</p>
+                    <p class="text-[11px] text-gray-400">Sugerido: video de YouTube completo 10 POD · comentario externo 5 POD (con revisión) · desafío 20 POD. Videos: se cobran al volver a ROD cuando pasó la duración; si cargás un código, mostralo al final del video.</p>
                     <div class="flex gap-2">
                         <button class="flex-1 gold-gradient text-rod-navy font-bold py-2.5 rounded-xl">${editId ? 'Guardar cambios' : 'Publicar'}</button>
                         ${editId ? '<button type="button" id="pod-act-new" class="px-4 rounded-xl bg-rod-slate border border-rod-gold/30 text-sm">Nueva</button>' : ''}

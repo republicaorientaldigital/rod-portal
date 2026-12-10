@@ -269,7 +269,7 @@ create or replace function public.pod_start_video(p_token text, p_activity bigin
 language plpgsql security definer set search_path = public as $$
 declare w pod_wallets := _pod_wallet(p_token); vid bigint;
 begin
-  if not exists (select 1 from pod_activities where id = p_activity and active and kind = 'video' and platform = 'youtube') then
+  if not exists (select 1 from pod_activities where id = p_activity and active and kind = 'video' and platform in ('youtube','tiktok')) then
     raise exception 'actividad_invalida';
   end if;
   if (select count(*) from pod_views where citizen_num = w.citizen_num and started_at > now() - interval '1 hour') >= 120 then
@@ -279,14 +279,17 @@ begin
   return jsonb_build_object('view_id', vid);
 end $$;
 
--- Acredita un video de YouTube completado. El servidor exige que haya pasado
--- el tiempo real de reproducción desde el inicio registrado (no alcanza con un clic).
-create or replace function public.pod_complete_video(p_token text, p_activity bigint, p_view bigint) returns jsonb
+-- Acredita un video (YouTube o TikTok) que el ciudadano abrió desde ROD.
+-- El servidor exige que haya pasado el tiempo del video desde que se abrió el
+-- enlace (no alcanza con un clic) y, si la actividad tiene código, que el
+-- ciudadano escriba el código que aparece al final del video.
+drop function if exists public.pod_complete_video(text, bigint, bigint);
+create or replace function public.pod_complete_video(p_token text, p_activity bigint, p_view bigint, p_code text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare w pod_wallets := _pod_wallet(p_token, true); a pod_activities; v pod_views;
         needed int; elapsed int; n int; lim int; bal int;
 begin
-  select * into a from pod_activities where id = p_activity and active and kind = 'video' and platform = 'youtube';
+  select * into a from pod_activities where id = p_activity and active and kind = 'video' and platform in ('youtube','tiktok');
   if not found then raise exception 'actividad_invalida'; end if;
   if a.reward <= 0 then raise exception 'sin_recompensa'; end if;
   if exists (select 1 from pod_movements where citizen_num = w.citizen_num and ref_type = 'actividad' and ref_id = a.id) then
@@ -294,9 +297,12 @@ begin
   end if;
   select * into v from pod_views where id = p_view and citizen_num = w.citizen_num and activity_id = a.id;
   if not found then raise exception 'reproduccion_invalida'; end if;
-  needed  := greatest(10, floor(coalesce(a.duration_seconds, 10) * 0.85)::int);
+  needed  := greatest(10, floor(coalesce(a.duration_seconds, 10) * 0.9)::int);
   elapsed := floor(extract(epoch from now() - v.started_at))::int;
   if elapsed < needed then raise exception 'reproduccion_incompleta:%', needed - elapsed; end if;
+  if coalesce(a.code, '') <> '' and lower(trim(coalesce(p_code, ''))) <> lower(trim(a.code)) then
+    raise exception 'codigo_incorrecto';
+  end if;
   select daily_video_limit into lim from pod_config where id = 1;
   select count(*) into n from pod_movements
    where citizen_num = w.citizen_num and kind = 'video'
@@ -422,7 +428,7 @@ language plpgsql security definer set search_path = public as $$
 declare rid bigint;
 begin
   perform _pod_require_admin(p_key);
-  if p_kind = 'video' and p_platform = 'youtube' and (p_video_id is null or p_duration is null) then
+  if p_kind = 'video' and p_platform in ('youtube','tiktok') and (nullif(trim(p_url), '') is null or p_duration is null) then
     raise exception 'video_incompleto';
   end if;
   if p_id is null then
@@ -560,7 +566,7 @@ grant execute on function public.pod_activate(text) to anon, authenticated;
 grant execute on function public.pod_me(text) to anon, authenticated;
 grant execute on function public.pod_activities(text) to anon, authenticated;
 grant execute on function public.pod_start_video(text, bigint) to anon, authenticated;
-grant execute on function public.pod_complete_video(text, bigint, bigint) to anon, authenticated;
+grant execute on function public.pod_complete_video(text, bigint, bigint, text) to anon, authenticated;
 grant execute on function public.pod_submit(text, bigint, text, text, text) to anon, authenticated;
 grant execute on function public.pod_rewards() to anon, authenticated;
 grant execute on function public.pod_redeem(text, bigint) to anon, authenticated;
