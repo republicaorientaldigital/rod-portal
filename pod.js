@@ -387,14 +387,14 @@
                 ${!state.token && a.reward > 0 ? `<p class="text-sm text-amber-300">Activá tu billetera en la sección <a href="#billetera" class="underline">Billetera</a> para cobrar POD por este video.</p>` : ''}
                 <ol class="text-sm text-gray-300 space-y-1 list-decimal list-inside ${canEarn ? '' : 'hidden'}">
                     <li>Tocá <strong>Ver en ${esc(where)}</strong> y miralo completo.</li>
-                    ${a.needs_code ? '<li>Anotá el <strong>código</strong> que aparece en el video.</li>' : ''}
+                    ${a.needs_code ? '<li>Anotá el <strong>código</strong> que aparece en el video (el casillero para escribirlo se habilita cuando pase el tiempo).</li>' : ''}
                     <li>Volvé a esta página y tocá <strong>Cobrar</strong>.</li>
                 </ol>
                 ${url ? `<a id="pod-ext-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full ${a.platform === 'tiktok' ? 'bg-black border border-white/30' : 'bg-red-600'} text-white font-bold py-3.5 rounded-xl hover:opacity-90 text-base">▶ Ver en ${esc(where)}</a>`
                       : '<p class="text-sm text-red-300">Este video no tiene enlace cargado.</p>'}
                 <div id="pod-ext-claim" class="${canEarn ? '' : 'hidden'} space-y-3 bg-rod-navy/60 rounded-xl p-4 border border-rod-gold/20">
                     <p id="pod-ext-msg" class="text-sm text-gray-300">Cuando abras el video empieza a contar el tiempo (${Math.ceil(needSecs / 60) > 1 ? `unos ${Math.ceil(needSecs / 60)} minutos` : `${needSecs} segundos`}).</p>
-                    ${a.needs_code ? `<input id="pod-ext-code" maxlength="40" placeholder="Código del video" class="w-full px-3 py-2.5 rounded-xl bg-rod-navy border border-rod-gold/40 text-white font-mono uppercase placeholder-gray-500 focus:outline-none focus:border-rod-goldLight">` : ''}
+                    ${a.needs_code ? `<input id="pod-ext-code" maxlength="40" placeholder="Código del video" class="hidden w-full px-3 py-2.5 rounded-xl bg-rod-navy border border-rod-gold/40 text-white font-mono uppercase placeholder-gray-500 focus:outline-none focus:border-rod-goldLight">` : ''}
                     <button type="button" id="pod-ext-btn" disabled class="w-full py-3 rounded-xl font-bold bg-rod-navy text-gray-500 border border-rod-gold/15 cursor-not-allowed">Primero mirá el video</button>
                 </div>
             </div>`, () => { ui.closed = true; clearInterval(ui.timer); });
@@ -420,6 +420,8 @@
                     enable(false, `Cobrar en ${fmtLeft(left)}`);
                 } else {
                     setMsg(a.needs_code ? '¿Terminaste? Escribí el código que aparece en el video y cobrá tus POD.' : '¿Terminaste? Cobrá tus POD.', 'text-emerald-300');
+                    const codeEl = $('pod-ext-code');
+                    if (codeEl) codeEl.classList.remove('hidden');
                     enable(true, `Ya lo terminé · Cobrar ${a.reward} POD`);
                     clearInterval(ui.timer);
                 }
