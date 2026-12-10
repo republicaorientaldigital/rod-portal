@@ -57,3 +57,32 @@ Los registros se guardan en una base de datos gratuita de **Supabase**, así que
 - Supabase pausa los proyectos gratuitos tras 7 días sin actividad; se reactivan desde el panel.
 
 Las leyes del Parlamento siguen guardándose solo en el navegador de cada visitante (`localStorage`).
+
+## Sistema POD: videos, billetera, movimientos y tienda
+
+Implementa la propuesta «Videos, participación y economía virtual» y su anexo «Tienda de premios ROD».
+
+**Secciones nuevas:** `#videos` (YouTube y TikTok, comentarios y desafíos), `#billetera` (saldo, movimientos, premios y ranking), `#tienda` (catálogo canjeable con POD) y `#admin` (panel administrativo, enlazado en el pie de página).
+
+### Instalación (una sola vez)
+
+1. Supabase → **SQL Editor** → pegar y ejecutar [`supabase-pod.sql`](supabase-pod.sql).
+2. En el mismo editor, definir la clave del panel (mínimo 12 caracteres, no la publiques):
+   ```sql
+   update public.pod_config set admin_key_hash = public._pod_hash('TU-CLAVE-LARGA') where id = 1;
+   ```
+3. Entrar a `…/rod-portal/#admin` con esa clave y publicar los primeros videos y actividades.
+
+Mientras el paso 1 no esté hecho, la web funciona igual que antes y las secciones nuevas muestran «En instalación».
+
+### Cómo funciona
+
+- **Identidad sin datos personales:** al registrarse, cada ciudadano recibe una *clave de billetera* (se guarda en su navegador y puede copiarla para usarla en otro dispositivo). Los ciudadanos registrados antes del sistema activan su billetera con su apodo. Si alguien pierde la clave o un apodo fue activado por otra persona, el panel genera una clave nueva conservando el saldo.
+- **Saldo solo en el servidor:** las tablas `pod_*` están cerradas al público; todo cambio pasa por funciones `security definer` que registran cada movimiento (saldo = suma de movimientos). No se puede modificar el saldo desde el navegador.
+- **Videos de YouTube (10 POD sugeridos):** se integran con el reproductor oficial. Al empezar se registra la reproducción en el servidor y el cobro solo se acepta si pasó el tiempo real del video (85 % de la duración cargada por el admin), una vez por video y con límite diario configurable. No prueba atención, pero un clic no alcanza.
+- **TikTok:** se muestra integrado o como enlace; no paga por reproducción (no se puede verificar).
+- **Comentarios (5 POD) y desafíos (20 POD):** el ciudadano envía su usuario externo y el código publicado junto al video; la administración aprueba o rechaza.
+- **Tienda:** catálogo inicial del anexo (insignia 100, marco 150, diploma 200, bandera 250, VIP 30 días 400, trofeo 500) y premios físicos de evento cargados como ocultos y sin stock. Cada canje descuenta en el servidor; cancelar un canje desde el panel reembolsa los POD.
+- **Panel:** publicar/editar actividades, revisar participaciones, editar catálogo y stock, gestionar canjes, ajustar saldos, generar claves nuevas y cambiar saldo inicial y límite diario.
+
+Los POD son puntos ficticios de juego: no se venden, no se retiran, no se cambian por dinero y no son inversión ni medio de pago.

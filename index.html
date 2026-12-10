@@ -152,13 +152,16 @@
                 </div>
 
                 <!-- Navegación Desktop -->
-                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                <nav class="hidden md:flex flex-wrap items-center justify-end gap-x-0.5 lg:gap-x-1 text-[13px] lg:text-sm font-medium">
                     <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
-                    <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía y Cédula</button>
-                    <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno y Deptos.</button>
-                    <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento y Elecciones</button>
-                    <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía (POD)</button>
-                    <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-3 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
+                    <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
+                    <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
+                    <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
+                    <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
+                    <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Videos</button>
+                    <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Tienda</button>
+                    <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
+                    <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn ml-1 px-3 py-1.5 rounded-lg border border-rod-gold/50 text-gray-300 transition hover:text-rod-goldLight flex items-center gap-1.5"><span aria-hidden="true">👛</span><span data-pod-balance class="font-mono">Billetera</span></button>
                 </nav>
             </div>
 
@@ -169,6 +172,9 @@
                 <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
                 <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
                 <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
+                <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Videos y Actividades</button>
+                <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi Billetera · <span data-pod-balance class="font-mono">Billetera</span></button>
+                <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Tienda de Premios</button>
                 <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Constitución y Legal</button>
             </nav>
         </div>
@@ -376,8 +382,8 @@
                                     </div>
                                 </div>
                                 <div class="text-right">
-                                    <span class="text-[10px] text-gray-400 block">SALDO INICIAL</span>
-                                    <span class="font-mono font-bold text-sm text-rod-goldLight">100 POD</span>
+                                    <span id="card-pod-label" class="text-[10px] text-gray-400 block">SALDO INICIAL</span>
+                                    <span id="card-pod" class="font-mono font-bold text-sm text-rod-goldLight">100 POD</span>
                                 </div>
                             </div>
 
@@ -620,18 +626,76 @@
                         <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> No se venderá ni se cambiará por dinero real.</li>
                         <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> No se presentará como inversión ni medio de pago.</li>
                         <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> Los saldos son puntos de juego sin valor monetario.</li>
+                        <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> No se retiran: solo se canjean por premios internos o simbólicos de ROD.</li>
+                        <li class="flex items-center gap-2"><span class="text-rod-goldLight font-bold">✓</span> Cada recompensa y canje queda registrado en el servidor.</li>
                     </ul>
                 </div>
 
-                <!-- Presupuesto Inicial Vacío -->
-                <div class="lg:col-span-6 card-glass rounded-2xl p-6 flex flex-col justify-center items-center text-center space-y-3 border-dashed border-rod-gold/40">
-                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Ministerio de Economía</div>
-                    <h3 class="text-lg font-bold text-white">Presupuesto aún no asignado</h3>
-                    <p class="text-sm text-gray-400 max-w-md">
-                        Las partidas presupuestarias ficticias y proyectos departamentales en POD se definirán una vez constituidas las autoridades electas.
-                    </p>
+                <!-- Cómo se ganan y usan los POD -->
+                <div class="lg:col-span-6 card-glass rounded-2xl p-6 space-y-4">
+                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Ministerio de Economía · Participación</div>
+                    <h3 class="text-xl font-bold text-white">Cómo ganar POD</h3>
+                    <div class="divide-y divide-rod-gold/15 text-sm">
+                        <div class="flex justify-between gap-3 py-2"><span class="text-gray-200">Saldo inicial al obtener la ciudadanía</span><span class="font-mono font-bold text-rod-goldLight whitespace-nowrap">100 POD</span></div>
+                        <div class="flex justify-between gap-3 py-2"><span class="text-gray-200">Completar un video de YouTube integrado</span><span class="font-mono font-bold text-rod-goldLight whitespace-nowrap">10 POD</span></div>
+                        <div class="flex justify-between gap-3 py-2"><span class="text-gray-200">Comentar en una publicación externa <span class="text-xs text-gray-400">(con validación)</span></span><span class="font-mono font-bold text-rod-goldLight whitespace-nowrap">5 POD</span></div>
+                        <div class="flex justify-between gap-3 py-2"><span class="text-gray-200">Actividad especial o desafío</span><span class="font-mono font-bold text-rod-goldLight whitespace-nowrap">20 POD</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400">Valores iniciales: la administración puede ajustarlos en cada actividad. Abrir un enlace o hacer un clic no alcanza: la recompensa depende de eventos verificables del reproductor o de una revisión.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="navigateTo('videos')" class="gold-gradient text-rod-navy font-bold px-4 py-2.5 rounded-xl text-sm">Ver videos y actividades</button>
+                        <button onclick="navigateTo('billetera')" class="bg-rod-slate border border-rod-gold/40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Mi billetera</button>
+                        <button onclick="navigateTo('tienda')" class="bg-rod-slate border border-rod-gold/40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Tienda de premios</button>
+                    </div>
                 </div>
             </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: VIDEOS Y ACTIVIDADES (POD)
+        =========================================== -->
+        <section id="sec-videos" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold text-white">Videos y Actividades</h2>
+                    <p class="text-gray-300 text-sm sm:text-base mt-1">Mirá los videos de ROD en YouTube y TikTok, participá y ganá Pesos Orientales Digitales.</p>
+                </div>
+                <button onclick="navigateTo('billetera')" class="self-start sm:self-auto text-sm bg-rod-slate border border-rod-gold/40 px-3 py-1.5 rounded-lg text-white">👛 <span data-pod-balance class="font-mono">Billetera</span></button>
+            </div>
+            <div id="pod-videos-root" class="space-y-6"></div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: MI BILLETERA Y MOVIMIENTOS (POD)
+        =========================================== -->
+        <section id="sec-billetera" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Mi Billetera POD</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Tu saldo disponible y el historial de monedas ganadas y gastadas.</p>
+            </div>
+            <div id="pod-wallet-root"></div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: TIENDA DE PREMIOS (POD)
+        =========================================== -->
+        <section id="sec-tienda" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Tienda de Premios ROD</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Canjeá tus POD por insignias, reconocimientos y beneficios dentro de la micronación.</p>
+            </div>
+            <div id="pod-store-root" class="space-y-5"></div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: PANEL ADMINISTRATIVO (POD)
+        =========================================== -->
+        <section id="sec-admin" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Panel Administrativo</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Publicar contenido, definir recompensas, revisar participaciones y administrar el catálogo.</p>
+            </div>
+            <div id="pod-admin-root" class="space-y-5"></div>
         </section>
 
         <!-- ==========================================
@@ -710,11 +774,17 @@
             <p class="text-xs text-gray-300 max-w-4xl mx-auto leading-relaxed">
                 La República Oriental Digital (ROD) es un proyecto independiente de entretenimiento, participación comunitaria y simulación política. No constituye un Estado, organismo gubernamental, partido político oficial ni institución pública de la República Oriental del Uruguay. Sus ciudadanos, autoridades, documentos, elecciones, instituciones y moneda son exclusivamente ficticios y carecen de validez legal u oficial. La participación es voluntaria y gratuita.
             </p>
+            <p class="text-[11px] text-gray-500 max-w-4xl mx-auto">
+                Los Pesos Orientales Digitales (POD) son puntos ficticios de juego: no se venden, no se retiran, no se cambian por dinero y no constituyen una inversión ni un medio de pago. Los videos se muestran respetando las condiciones de uso de YouTube y TikTok.
+                · <a href="#admin" class="underline hover:text-rod-goldLight">Panel administrativo</a>
+            </p>
         </div>
     </footer>
 
     <!-- Geometría del mapa de los 19 departamentos (adaptado de Wikimedia Commons, CC BY-SA) -->
     <script src="map-data.js"></script>
+    <!-- Sistema POD: videos, billetera, tienda y panel administrativo -->
+    <script src="pod.js"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
     <script>
@@ -743,6 +813,10 @@
         } catch (e) {
             console.warn('No se pudo iniciar Supabase:', e);
         }
+        // Compartido con pod.js (sistema de billetera, videos y tienda)
+        window.db = db;
+        window.MY_CITIZEN_KEY = MY_CITIZEN_KEY;
+        window.rodIdForNum = num => { const c = citizens.find(x => x.num === num); return c ? c.id : formatRodId(num); };
 
         function rowToCitizen(row) {
             return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, pod: 100 };
@@ -882,6 +956,7 @@
             });
             document.getElementById('mobile-menu').classList.add('hidden');
             window.scrollTo({ top: 0, behavior: fromHash ? 'auto' : 'smooth' });
+            if (window.PodUI) PodUI.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -960,11 +1035,22 @@
             if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Emitiendo cédula…'; }
 
             try {
-                // La base de datos asigna el número correlativo (sin repetidos)
-                const { data, error } = await db.from('citizens')
-                    .insert({ alias: cleanAlias, dept: dept, party: party })
-                    .select('num, alias, dept, party')
-                    .single();
+                // Registro + billetera POD en el servidor (rod_register). Si el sistema
+                // POD todavía no está instalado, se usa el registro simple de antes.
+                let data = null, error = null, podWallet = null;
+                const reg = await db.rpc('rod_register', { p_alias: cleanAlias, p_dept: dept, p_party: party });
+                if (!reg.error) {
+                    data = reg.data;
+                    podWallet = reg.data;
+                } else if (reg.error.code === 'PGRST202' || reg.error.code === '42883') {
+                    const ins = await db.from('citizens')
+                        .insert({ alias: cleanAlias, dept: dept, party: party })
+                        .select('num, alias, dept, party')
+                        .single();
+                    data = ins.data; error = ins.error;
+                } else {
+                    error = /apodo_repetido/.test(reg.error.message || '') ? { code: '23505' } : reg.error;
+                }
 
                 if (error) {
                     if (error.code === '23505') {
@@ -990,14 +1076,36 @@
                 renderCitizenViews();
                 renderMiniDepartment(dept);
                 showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${newCitizen.alias}. Tu número oficial ficticio es ${newCitizen.id}.`);
+                if (podWallet && window.PodUI) PodUI.onRegistered(podWallet);
             } finally {
                 registering = false;
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitText; }
             }
         }
 
+        // Saldo (si es mi cédula) o insignias canjeadas (si es de otro ciudadano)
+        function renderCedulaExtras() {
+            const label = document.getElementById('card-pod-label');
+            const value = document.getElementById('card-pod');
+            if (!label || !value) return;
+            const me = window.PodUI && PodUI.me;
+            const c = selectedCitizen;
+            if (c && me && me.num === c.num) {
+                label.textContent = 'SALDO POD';
+                value.textContent = `${Number(me.balance).toLocaleString('es-UY')} POD`;
+            } else if (c && window.PodUI) {
+                const badges = PodUI.badgesFor(c.num);
+                label.textContent = 'INSIGNIAS';
+                value.textContent = badges.length ? badges.map(b => b.icon).join(' ') : '—';
+            } else {
+                label.textContent = 'SALDO INICIAL';
+                value.textContent = '100 POD';
+            }
+        }
+
         // Renderizar datos en la Cédula Digital
         function renderCedula(citizen) {
+            setTimeout(renderCedulaExtras, 0);
             if (!citizen) {
                 document.getElementById('card-id').textContent = 'ROD-000001';
                 document.getElementById('card-alias').textContent = 'SIN REGISTRAR';
@@ -1117,6 +1225,7 @@
                     <div>
                         <span class="font-mono font-bold text-xs text-rod-goldLight">${c.id}</span>
                         <span class="font-mono font-semibold text-sm text-white ml-2">${c.alias}</span>
+                        ${window.PodUI ? PodUI.badgesFor(c.num).map(b => `<span title="${PodUI.esc(b.name)}" class="ml-1 text-sm">${PodUI.esc(b.icon)}</span>`).join('') : ''}
                     </div>
                     <span class="text-xs text-gray-400">${c.dept}</span>
                 </button>
@@ -1294,11 +1403,13 @@
         // Arrancar al cargar la ventana
         window.onload = function() {
             initApp();
+            if (window.PodUI) PodUI.init();
             openSectionFromHash();
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia' };
+        const HASH_ALIASES = { registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+            actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin' };
         function openSectionFromHash() {
             const key = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
             if (!key) return;
