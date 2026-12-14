@@ -784,6 +784,7 @@
         state.admin.key = key;
         state.admin.data = data;
         try { sessionStorage.setItem(ADMIN_KEY, key); } catch (e) {}
+        if (window.Rod2) Rod2.onAdminLogin(key);
         return data;
     }
 
@@ -802,10 +803,11 @@
         }
     }
 
-    function adminLogout() {
+    function adminLogout(fromRod2) {
         state.admin.key = null; state.admin.data = null;
         try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) {}
         renderAdmin();
+        if (!fromRod2 && window.Rod2) Rod2.onAdminLogout();
     }
 
     const inputCls = 'w-full px-3 py-2 rounded-lg bg-rod-navy border border-rod-gold/40 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-rod-goldLight';
@@ -816,9 +818,9 @@
         if (!state.admin.data) {
             root.innerHTML = `
                 <form id="pod-admin-login" class="card-glass rounded-2xl p-6 max-w-md space-y-3">
-                    <h3 class="font-bold text-lg text-white">Acceso administrativo</h3>
-                    <p class="text-xs text-gray-400">Ingresá la clave definida en Supabase (pod_config). La sesión dura hasta cerrar la pestaña.</p>
-                    <input type="password" name="key" required autocomplete="current-password" placeholder="Clave de administración" class="${inputCls}">
+                    <h3 class="font-bold text-lg text-white">🔐 Acceso administrativo</h3>
+                    <p class="text-xs text-gray-400">Ingresá la contraseña de administración. La sesión queda abierta en esta pestaña (en toda la página) hasta que salgas o la cierres.</p>
+                    <input type="password" name="key" required autocomplete="current-password" placeholder="Contraseña de administración" class="${inputCls}">
                     <button class="w-full gold-gradient text-rod-navy font-bold py-2.5 rounded-xl">Entrar</button>
                 </form>`;
             $('pod-admin-login').addEventListener('submit', async e => {
@@ -832,7 +834,8 @@
             return;
         }
         const d = state.admin.data;
-        const tabs = [['actividades', 'Actividades'], ['revisiones', `Revisiones${d.stats.pending ? ` (${d.stats.pending})` : ''}`], ['tienda', 'Tienda'], ['canjes', `Canjes${d.stats.to_deliver ? ` (${d.stats.to_deliver})` : ''}`], ['ciudadanos', 'Ciudadanos'], ['ajustes', 'Ajustes']];
+        const tabs = [['actividades', 'Actividades'], ['revisiones', `Revisiones${d.stats.pending ? ` (${d.stats.pending})` : ''}`], ['tienda', 'Premios'], ['canjes', `Canjes${d.stats.to_deliver ? ` (${d.stats.to_deliver})` : ''}`], ['ciudadanos', 'Saldos y claves'], ['ajustes', 'Ajustes']]
+            .concat(window.Rod2 ? Rod2.ADMIN_TABS : []);
         root.innerHTML = `
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 ${[['Billeteras', d.stats.wallets], ['POD en circulación', Number(d.stats.circulating).toLocaleString('es-UY')], ['Revisiones pendientes', d.stats.pending], ['Canjes por entregar', d.stats.to_deliver]].map(([k, v]) => `
@@ -840,13 +843,15 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 border-b border-rod-gold/30 pb-2">
                 ${tabs.map(([k, t]) => `<button type="button" data-atab="${k}" class="px-3 py-1.5 rounded-lg text-sm ${state.admin.tab === k ? 'bg-rod-gold text-rod-navy font-bold' : 'text-gray-200 hover:text-rod-goldLight'}">${t}</button>`).join('')}
-                <button type="button" id="pod-admin-out" class="ml-auto text-xs text-red-300 border border-red-400/30 px-3 py-1.5 rounded-lg">Cerrar sesión</button>
+                <button type="button" id="pod-admin-out" class="ml-auto text-xs text-red-300 border border-red-400/30 px-3 py-1.5 rounded-lg">Salir del modo admin</button>
             </div>
             <div id="pod-admin-tab"></div>`;
         root.querySelectorAll('[data-atab]').forEach(b => b.addEventListener('click', () => { state.admin.tab = b.dataset.atab; renderAdmin(); }));
-        $('pod-admin-out').addEventListener('click', adminLogout);
+        $('pod-admin-out').addEventListener('click', () => adminLogout());
         const tab = $('pod-admin-tab');
-        ({ actividades: adminActivities, revisiones: adminReviews, tienda: adminRewards, canjes: adminRedemptions, ciudadanos: adminCitizens, ajustes: adminSettings })[state.admin.tab](tab, d);
+        const native = { actividades: adminActivities, revisiones: adminReviews, tienda: adminRewards, canjes: adminRedemptions, ciudadanos: adminCitizens, ajustes: adminSettings };
+        if (native[state.admin.tab]) native[state.admin.tab](tab, d);
+        else if (window.Rod2) Rod2.renderAdminTab(state.admin.tab, tab);
     }
 
     function adminActivities(tab, d) {
@@ -1108,6 +1113,7 @@
         renderWallet();
         renderStore();
         if (typeof window.renderCitizenDirectory === 'function') window.renderCitizenDirectory();
+        if (window.Rod2) Rod2.onWallet();
     }
 
     async function refreshAll() {
@@ -1140,6 +1146,10 @@
         init, onSection, refreshAll, badgesFor, esc,
         get me() { return state.me; },
         get token() { return state.token; },
+        get adminKey() { return state.admin.key; },
+        async adminLogin(key) { await adminLoad(key); renderAdmin(); },
+        adminLogout,
+        setAdminTab(t) { state.admin.tab = t; renderAdmin(); },
         onRegistered(res) {
             if (!res || !res.token) return;
             setToken(res.token);

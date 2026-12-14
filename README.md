@@ -85,3 +85,22 @@ Mientras el paso 1 no esté hecho, la web funciona igual que antes y las seccion
 - **Panel:** publicar/editar actividades, revisar participaciones, editar catálogo y stock, gestionar canjes, ajustar saldos, generar claves nuevas y cambiar saldo inicial y límite diario.
 
 Los POD son puntos ficticios de juego: no se venden, no se retiran, no se cambian por dinero y no son inversión ni medio de pago.
+
+## ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin
+
+Implementa el «Plan actualizado ROD 2.0» (`rod2.js` + [`supabase-rod2.sql`](supabase-rod2.sql)).
+
+### Instalación (una sola vez)
+
+Supabase → **SQL Editor** → pegar y ejecutar [`supabase-rod2.sql`](supabase-rod2.sql) (después de los dos SQL anteriores). No borra ni modifica ciudadanos, billeteras ni movimientos; se puede volver a ejecutar. Hasta que se ejecute, las partes nuevas que dependen del servidor muestran «en instalación» y el resto de la web funciona igual.
+
+### Qué incluye
+
+- **Etapas de crecimiento** (Fundación → Meta histórica de 3.000.000) con progreso y estadísticas públicas en Inicio.
+- **Partidos:** cerrados hasta 250 ciudadanos (con barra de progreso). Desde 250: solicitud con nombre, sigla, logo, color, ideología, programa y autoridades; 3 fundadores + 10 adherentes; revisión de la administración (aprobar, pedir corrección o rechazar con motivo); directorio y afiliación.
+- **Perfil público** con marco redondeado o circular, nivel, logros, insignias, fecha de ingreso y saldo opcional. Nunca muestra claves ni datos privados.
+- **Tienda de vestimenta** (Gaucha, Celeste, Tradicional, Urbana ROD, Carnaval, Montevideo, Tacuarembó, Turismo y marcos): previsualizar, comprar con POD en el servidor y guardar para siempre en el inventario.
+- **Camiseta y marco Fundador** gratis y automáticos para los primeros 100 ciudadanos.
+- **Personaje privado** (sección `#personaje`): piel, cabello, cara, barba, ropa, accesorios, fondos, poses y animaciones. Niveles por XP (1 POD ganado en actividades = 1 XP): nivel 5 prendas, 10 accesorios, 20 animaciones, 30 ropa especial, 50 legendarios. Solo lo ve su dueño (con su billetera); el panel admin no lo muestra.
+- **Boletín oficial** en Inicio.
+- **Modo administrador en la misma página:** botón «🔐 Admin» del menú → contraseña (la misma del panel POD). Con la sesión abierta aparece una barra de admin y herramientas en toda la web: editar/borrar ciudadanos desde el padrón, sumar/quitar POD, nueva clave de billetera, regalar prendas, publicar noticias, revisar partidos, y en el panel las pestañas Padrón, Partidos, Vestimenta, Noticias y Resumen. La sesión dura hasta salir o cerrar la pestaña.

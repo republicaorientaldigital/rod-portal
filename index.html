@@ -160,8 +160,10 @@
                     <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
                     <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Videos</button>
                     <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Tienda</button>
+                    <button onclick="navigateTo('personaje')" data-tab="personaje" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Personaje</button>
                     <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
                     <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn ml-1 px-3 py-1.5 rounded-lg border border-rod-gold/50 text-gray-300 transition hover:text-rod-goldLight flex items-center gap-1.5"><span aria-hidden="true">👛</span><span data-pod-balance class="font-mono">Billetera</span></button>
+                    <button type="button" data-admin-btn onclick="Rod2.adminLoginModal()" class="ml-1 px-2.5 py-1.5 rounded-lg border border-white/15 text-gray-300 hover:text-rod-goldLight text-xs" title="Acceso de administración">🔐 Admin</button>
                 </nav>
             </div>
 
@@ -174,14 +176,16 @@
                 <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
                 <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Videos y Actividades</button>
                 <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi Billetera · <span data-pod-balance class="font-mono">Billetera</span></button>
-                <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Tienda de Premios</button>
+                <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Tienda (ropa y premios)</button>
+                <button onclick="navigateTo('personaje')" data-tab="personaje" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi Personaje</button>
                 <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Constitución y Legal</button>
+                <button type="button" data-admin-btn onclick="toggleMobileMenu(); Rod2.adminLoginModal()" class="text-left px-3 py-2.5 rounded-lg text-gray-300 hover:bg-rod-slate">🔐 Admin</button>
             </nav>
         </div>
     </header>
 
     <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Contenido Principal (SPA Views) -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -197,7 +201,7 @@
                     <div class="lg:col-span-8 space-y-5">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rod-gold/15 border border-rod-gold/40 text-rod-goldLight text-xs font-semibold tracking-wider uppercase">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            Etapa 1: Fundación Activa • Capital: Montevideo Digital
+                            <span id="hero-stage-badge">Etapa 1: Fundación • Capital: Montevideo Digital</span>
                         </div>
                         <h1 class="font-serif text-3xl sm:text-5xl font-extrabold leading-tight text-white">
                             Bienvenidos a la <span class="gold-text">República Oriental Digital</span>
@@ -221,24 +225,29 @@
                     <div class="lg:col-span-4 bg-rod-navy/90 border border-rod-gold/40 rounded-2xl p-6 space-y-5 shadow-2xl">
                         <div class="flex items-center justify-between border-b border-rod-gold/20 pb-3">
                             <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">Padrón Nacional Ficticio</span>
-                            <span class="text-xs bg-rod-gold/20 text-rod-goldLight px-2 py-0.5 rounded font-mono">FUNDACIÓN</span>
+                            <span id="hero-stage-chip" class="text-xs bg-rod-gold/20 text-rod-goldLight px-2 py-0.5 rounded font-mono">FUNDACIÓN</span>
                         </div>
                         <div class="text-center py-2">
                             <div id="hero-citizen-count" class="text-5xl font-extrabold font-mono text-white">0</div>
                             <div class="text-sm text-gray-400 mt-1">Orientales Digitales Registrados</div>
                         </div>
-                        <!-- Barra de progreso hacia los 100 ciudadanos -->
+                        <!-- Progreso hacia la próxima etapa -->
                         <div class="space-y-2">
-                            <div class="flex justify-between text-xs font-medium">
-                                <span class="text-gray-300">Meta 1ª Elección Presidencial</span>
-                                <span id="hero-goal-pct" class="text-rod-goldLight font-bold">0% (0 / 100)</span>
+                            <div class="flex justify-between gap-2 text-xs font-medium">
+                                <span id="hero-goal-label" class="text-gray-300">Próxima etapa</span>
+                                <span id="hero-goal-pct" class="text-rod-goldLight font-bold whitespace-nowrap">0%</span>
                             </div>
                             <div class="w-full bg-rod-slate rounded-full h-3 overflow-hidden border border-rod-gold/20">
                                 <div id="hero-goal-bar" class="gold-gradient h-full rounded-full transition-all duration-700" style="width: 0%"></div>
                             </div>
-                            <p class="text-xs text-gray-400 leading-snug">
-                                Al alcanzar <strong>100 ciudadanos</strong> se convocará la primera elección presidencial simulada (mandato de 30 días).
-                            </p>
+                            <p id="hero-goal-note" class="text-xs text-gray-400 leading-snug">Calculando…</p>
+                        </div>
+                        <div class="space-y-1.5 border-t border-rod-gold/20 pt-3">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-gray-300">Meta histórica: 3.000.000</span>
+                                <span id="hero-3m-pct" class="text-rod-goldLight font-bold font-mono">0%</span>
+                            </div>
+                            <div class="w-full bg-rod-slate rounded-full h-1.5 overflow-hidden"><div id="hero-3m-bar" class="bg-emerald-400 h-full rounded-full" style="width: 0.6%"></div></div>
                         </div>
                     </div>
                 </div>
@@ -258,8 +267,8 @@
                 </div>
                 <div class="card-glass rounded-xl p-5">
                     <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Partidos Ficticios</div>
-                    <div class="text-2xl font-bold mt-1">En espera</div>
-                    <div class="text-xs text-gray-400 mt-1">Apertura al alcanzar 250 ciudadanos</div>
+                    <div id="quick-parties-val" class="text-2xl font-bold mt-1">En espera</div>
+                    <div id="quick-parties-note" class="text-xs text-gray-400 mt-1">Apertura al alcanzar 250 ciudadanos</div>
                 </div>
                 <div class="card-glass rounded-xl p-5">
                     <div class="text-xs text-rod-goldLight uppercase font-bold tracking-wider">Privacidad Garantizada</div>
@@ -268,7 +277,11 @@
                 </div>
             </div>
 
-            <!-- Boletín Oficial / Estado Inicial Vacío -->
+            <!-- Estadísticas públicas y etapas (ROD 2.0) -->
+            <div id="rod-stats-root" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            <div id="rod-stages-root"></div>
+
+            <!-- Boletín Oficial -->
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-serif text-2xl font-bold text-white flex items-center gap-2">
@@ -277,13 +290,7 @@
                     </h2>
                     <span class="text-xs text-gray-400 font-mono">MONT. DIGITAL</span>
                 </div>
-                <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
-                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Etapa de Lanzamiento</div>
-                    <h3 class="text-lg font-bold text-white">Próximamente: primer comunicado oficial</h3>
-                    <p class="text-sm text-gray-400 max-w-xl mx-auto">
-                        Aún no se han publicado noticias, decretos ni comunicados en el portal. Este espacio se actualizará una vez iniciado el lanzamiento público.
-                    </p>
-                </div>
+                <div id="rod-news-root"></div>
             </div>
         </section>
 
@@ -356,10 +363,13 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">Documento Oficial de Simulación</span>
+                            <div class="flex gap-2">
+                            <button onclick="openSelectedProfile()" class="text-xs bg-rod-slate hover:bg-rod-gold hover:text-rod-navy text-white border border-rod-gold/40 px-3 py-1.5 rounded-lg transition font-semibold">Ver perfil</button>
                             <button onclick="downloadCedulaPNG()" class="text-xs bg-rod-slate hover:bg-rod-gold hover:text-rod-navy text-white border border-rod-gold/40 px-3 py-1.5 rounded-lg transition font-semibold flex items-center gap-1.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                 Descargar Cédula (PNG)
                             </button>
+                            </div>
                         </div>
 
                         <div id="cedula-preview" class="cedula-card rounded-2xl p-5 sm:p-6 relative overflow-hidden select-none">
@@ -393,7 +403,7 @@
                                 <div class="col-span-4 sm:col-span-3">
                                     <div class="aspect-square rounded-xl bg-rod-navy border-2 border-rod-gold/60 flex flex-col items-center justify-center p-2 text-center">
                                         <svg class="w-12 h-12 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <span class="text-[9px] font-mono text-gray-400 mt-1">AVATAR ROD</span>
+                                        <span id="card-founder" class="text-[9px] font-mono text-gray-400 mt-1">AVATAR ROD</span>
                                     </div>
                                 </div>
 
@@ -455,6 +465,9 @@
                         <p class="text-xs text-gray-400">Puntos dorados = ciudadanos digitales. La barra muestra la ocupación del departamento seleccionado.</p>
                     </div>
 
+                    <!-- Mi personaje (privado) -->
+                    <div id="rod-character-mini" class="card-glass rounded-2xl p-5"></div>
+
                     <!-- Consulta de Padrón / Mi Perfil -->
                     <div class="card-glass rounded-2xl p-6 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -462,7 +475,7 @@
                             <input type="text" id="search-citizen" oninput="renderCitizenDirectory()" placeholder="Buscar apodo o ROD-000001..."
                                 class="px-3 py-1.5 rounded-lg bg-rod-navy border border-rod-gold/30 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-rod-goldLight">
                         </div>
-                        <p class="text-xs text-gray-400">Hacé clic en un ciudadano registrado para visualizar su Cédula Digital en pantalla.</p>
+                        <p class="text-xs text-gray-400">Hacé clic en un ciudadano para ver su cédula; con «Ver perfil» se abre su perfil público. 🎖️ = Fundador (primeros 100).</p>
                         <div id="citizen-directory-list" class="max-h-60 overflow-y-auto space-y-2 pr-1">
                             <!-- Lista poblada dinámicamente -->
                         </div>
@@ -584,24 +597,18 @@
                         <span class="text-xs font-bold uppercase tracking-widest text-rod-goldLight">Hoja de Ruta Oficial • Corte Electoral</span>
                         <h3 class="text-xl sm:text-2xl font-bold text-white">Primera Elección Presidencial Simulada</h3>
                         <p class="text-sm text-gray-300 max-w-2xl">
-                            Se convocará al alcanzar los <strong>100 ciudadanos registrados</strong> (mandato de 30 días). La inscripción de partidos políticos ficticios se abrirá al llegar a los <strong>250 ciudadanos</strong>.
+                            Meta de <strong>100 ciudadanos</strong> alcanzada: la convocatoria está en preparación. La inscripción de partidos políticos ficticios se abre al llegar a los <strong>250 ciudadanos confirmados</strong>.
                         </p>
                     </div>
                     <div class="shrink-0 text-center bg-rod-navy px-6 py-4 rounded-xl border border-rod-gold/40">
-                        <div class="text-xs text-gray-400 uppercase">Faltan para urnas</div>
+                        <div class="text-xs text-gray-400 uppercase">Faltan para partidos</div>
                         <div id="election-remaining" class="text-3xl font-mono font-extrabold text-rod-goldLight mt-1">100</div>
                         <div class="text-xs text-gray-300">ciudadanos</div>
                     </div>
                 </div>
 
-                <!-- Estado Vacío de Partidos -->
-                <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
-                    <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Registro de Agrupaciones Cerrado</div>
-                    <h3 class="text-lg font-bold text-white">Sin partidos políticos registrados todavía</h3>
-                    <p class="text-sm text-gray-400 max-w-xl mx-auto">
-                        Conforme al plan de lanzamiento, la formación de partidos ficticios y presentación de programas se habilitará al alcanzar los 250 ciudadanos.
-                    </p>
-                </div>
+                <!-- Partidos: bloqueo hasta 250, solicitudes y directorio (ROD 2.0) -->
+                <div id="rod-parties-root" class="space-y-6"></div>
             </div>
         </section>
 
@@ -681,10 +688,22 @@
         =========================================== -->
         <section id="sec-tienda" class="spa-section hidden space-y-6">
             <div class="border-b border-rod-gold/30 pb-4">
-                <h2 class="font-serif text-3xl font-bold text-white">Tienda de Premios ROD</h2>
-                <p class="text-gray-300 text-sm sm:text-base mt-1">Canjeá tus POD por insignias, reconocimientos y beneficios dentro de la micronación.</p>
+                <h2 class="font-serif text-3xl font-bold text-white">Tienda ROD</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Vestimenta uruguaya para tu personaje, marcos para tu perfil, insignias y premios. Todo con POD.</p>
             </div>
-            <div id="pod-store-root" class="space-y-5"></div>
+            <div id="rod-wardrobe-root" class="space-y-6"></div>
+            <div id="pod-store-root" class="space-y-5 hidden"></div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: MI PERSONAJE (privado)
+        =========================================== -->
+        <section id="sec-personaje" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Mi Personaje</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Tu oriental digital: cabello, rostro, piel, ropa, accesorios, fondos, poses y animaciones. Subí de nivel para desbloquear más.</p>
+            </div>
+            <div id="rod-character-root"></div>
         </section>
 
         <!-- ==========================================
@@ -693,7 +712,7 @@
         <section id="sec-admin" class="spa-section hidden space-y-6">
             <div class="border-b border-rod-gold/30 pb-4">
                 <h2 class="font-serif text-3xl font-bold text-white">Panel Administrativo</h2>
-                <p class="text-gray-300 text-sm sm:text-base mt-1">Publicar contenido, definir recompensas, revisar participaciones y administrar el catálogo.</p>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Padrón, partidos, noticias, vestimenta, actividades, premios y POD. Con la sesión abierta también ves herramientas 🔐 en toda la página.</p>
             </div>
             <div id="pod-admin-root" class="space-y-5"></div>
         </section>
@@ -776,7 +795,7 @@
             </p>
             <p class="text-[11px] text-gray-500 max-w-4xl mx-auto">
                 Los Pesos Orientales Digitales (POD) son puntos ficticios de juego: no se venden, no se retiran, no se cambian por dinero y no constituyen una inversión ni un medio de pago. Los videos se muestran respetando las condiciones de uso de YouTube y TikTok.
-                · <a href="#admin" class="underline hover:text-rod-goldLight">Panel administrativo</a>
+                · <a href="javascript:void(0)" onclick="Rod2.adminLoginModal()" class="underline hover:text-rod-goldLight">Administración</a>
             </p>
         </div>
     </footer>
@@ -785,6 +804,8 @@
     <script src="map-data.js"></script>
     <!-- Sistema POD: videos, billetera, tienda y panel administrativo -->
     <script src="pod.js"></script>
+    <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
+    <script src="rod2.js"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
     <script>
@@ -797,6 +818,7 @@
         ];
 
         // Estado inicial limpio (Etapa Fundacional sin datos precargados)
+        window.DEPARTMENTS = DEPARTMENTS;
         let citizens = [];
         let laws = [];
         let selectedCitizen = null;
@@ -819,7 +841,7 @@
         window.rodIdForNum = num => { const c = citizens.find(x => x.num === num); return c ? c.id : formatRodId(num); };
 
         function rowToCitizen(row) {
-            return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, pod: 100 };
+            return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, created_at: row.created_at, pod: 100 };
         }
 
         function addCitizenRow(row) {
@@ -847,7 +869,7 @@
             const PAGE = 1000;
             for (let from = 0; ; from += PAGE) {
                 const { data, error } = await db.from('citizens')
-                    .select('num, alias, dept, party')
+                    .select('num, alias, dept, party, created_at')
                     .order('num', { ascending: true })
                     .range(from, from + PAGE - 1);
                 if (error) {
@@ -957,6 +979,7 @@
             document.getElementById('mobile-menu').classList.add('hidden');
             window.scrollTo({ top: 0, behavior: fromHash ? 'auto' : 'smooth' });
             if (window.PodUI) PodUI.onSection(sectionId);
+            if (window.Rod2) Rod2.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -1117,6 +1140,14 @@
             document.getElementById('card-alias').textContent = citizen.alias;
             document.getElementById('card-dept').textContent = `${citizen.dept} Digital`;
             document.getElementById('card-party').textContent = citizen.party;
+            const rank = citizens.indexOf(citizen) + 1;
+            const fEl = document.getElementById('card-founder');
+            if (fEl) { fEl.textContent = rank > 0 && rank <= 100 ? '🎖️ FUNDADOR' : 'AVATAR ROD'; fEl.className = rank > 0 && rank <= 100 ? 'text-[9px] font-mono font-bold text-rod-goldLight mt-1' : 'text-[9px] font-mono text-gray-400 mt-1'; }
+        }
+
+        function openSelectedProfile() {
+            if (!selectedCitizen) { showToast('Sin ciudadano', 'Elegí un ciudadano del padrón o registrate.', 'error'); return; }
+            if (window.Rod2) Rod2.openProfile(selectedCitizen.num);
         }
 
         // ---------- Mapa geográfico de Uruguay ----------
@@ -1224,10 +1255,10 @@
                     class="w-full text-left px-3.5 py-2.5 rounded-xl bg-rod-navy/80 hover:bg-rod-slate border ${selectedCitizen && selectedCitizen.id === c.id ? 'border-rod-goldLight' : 'border-rod-gold/20'} transition flex items-center justify-between gap-2">
                     <div>
                         <span class="font-mono font-bold text-xs text-rod-goldLight">${c.id}</span>
-                        <span class="font-mono font-semibold text-sm text-white ml-2">${c.alias}</span>
+                        <span class="font-mono font-semibold text-sm text-white ml-2">${c.alias}</span>${citizens.indexOf(c) < 100 ? '<span title="Fundador" class="ml-1 text-sm">🎖️</span>' : ''}
                         ${window.PodUI ? PodUI.badgesFor(c.num).map(b => `<span title="${PodUI.esc(b.name)}" class="ml-1 text-sm">${PodUI.esc(b.icon)}</span>`).join('') : ''}
                     </div>
-                    <span class="text-xs text-gray-400">${c.dept}</span>
+                    <span class="text-xs text-gray-400 whitespace-nowrap">${c.dept}${window.Rod2 ? Rod2.rowTools(c) : ''}</span>
                 </button>
             `).join('');
         }
@@ -1361,6 +1392,7 @@
             document.getElementById('hero-goal-pct').textContent = `${pct}% (${total} / ${goal})`;
             document.getElementById('hero-goal-bar').style.width = `${pct}%`;
             document.getElementById('election-remaining').textContent = remaining;
+            if (window.Rod2) Rod2.onCitizens(citizens);
         }
 
         // Renderizar grilla de los 19 departamentos
@@ -1404,12 +1436,14 @@
         window.onload = function() {
             initApp();
             if (window.PodUI) PodUI.init();
+            if (window.Rod2) Rod2.init();
             openSectionFromHash();
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
         const HASH_ALIASES = { registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
-            actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin' };
+            actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
+            partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
         function openSectionFromHash() {
             const key = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
             if (!key) return;
