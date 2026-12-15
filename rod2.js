@@ -208,7 +208,14 @@
     const BEARD = [['none', 'Ninguna', 1], ['bigote', 'Bigote', 1], ['barba', 'Barba', 1]];
     const BGS = [['cielo', 'Cielo', 1], ['noche', 'Noche', 1], ['campo', 'Campo', 1], ['rambla', 'Rambla', 5], ['estadio', 'Estadio', 10], ['carnaval', 'Carnaval', 30], ['sol', 'Sol de Mayo (legendario)', 50]];
     const POSES = [['parado', 'Parado', 1], ['cintura', 'Manos en la cintura', 5], ['saludo', 'Saludo', 20], ['festejo', 'Festejo', 30]];
-    const ANIMS = [['none', 'Sin animación', 1], ['respirar', 'Respirar', 20], ['saltar', 'Saltar', 20], ['saludar', 'Saludar', 20], ['candombe', 'Candombe', 30]];
+    const ANIMS = [['none', 'Quieto', 1], ['respirar', 'Respirar', 1], ['saludar', 'Saludar', 5], ['saltar', 'Saltar', 10], ['candombe', 'Candombe', 20], ['baile', 'Baile de la victoria', 30]];
+    const RARITY = {
+        comun: { name: 'Común', cls: 'border-slate-400/50', chip: 'bg-slate-500/30 text-slate-100', glow: '' },
+        raro: { name: 'Raro', cls: 'border-sky-400/70', chip: 'bg-sky-500/30 text-sky-100', glow: 'shadow-[0_0_18px_rgba(56,189,248,.25)]' },
+        epico: { name: 'Épico', cls: 'border-fuchsia-400/80', chip: 'bg-fuchsia-600/35 text-fuchsia-100', glow: 'shadow-[0_0_22px_rgba(217,70,239,.35)]' },
+        legendario: { name: 'Legendario', cls: 'border-amber-300', chip: 'bg-amber-500/40 text-amber-50', glow: 'shadow-[0_0_28px_rgba(251,191,36,.45)]' }
+    };
+    const rar = i => RARITY[(i && i.rarity) || 'comun'] || RARITY.comun;
     // Prendas gratuitas que se desbloquean por nivel
     const FREE = [
         { code: 'free:remera_azul', name: 'Remera azul', slot: 'torso', style: 'remera', color: '#2F5D9E', color2: '#1E3F6E', lvl: 1 },
@@ -228,15 +235,22 @@
         { code: 'free:mate', name: 'Mate', slot: 'accesorio', style: 'mate', color: '#7A4A21', color2: '#C9CED6', lvl: 10 },
         { code: 'free:remera_dorada', name: 'Remera dorada', slot: 'torso', style: 'remera', color: '#D4AF37', color2: '#AA8722', lvl: 30 },
         { code: 'free:campera_dorada', name: 'Campera dorada', slot: 'abrigo', style: 'campera', color: '#D4AF37', color2: '#0A1628', lvl: 30 },
-        { code: 'free:laureles', name: 'Laureles dorados', slot: 'cabeza', style: 'laureles', color: '#F3C64F', color2: '#AA8722', lvl: 50 },
-        { code: 'free:bandera_rod', name: 'Bandera de ROD', slot: 'accesorio', style: 'bandera', color: '#0F2342', color2: '#F3C64F', lvl: 50 }
+        { code: 'free:laureles', name: 'Laureles dorados', slot: 'cabeza', style: 'laureles', color: '#F3C64F', color2: '#AA8722', lvl: 50, rarity: 'legendario' },
+        { code: 'free:bandera_rod', name: 'Bandera de ROD', slot: 'accesorio', style: 'bandera', color: '#0F2342', color2: '#F3C64F', lvl: 50, rarity: 'legendario' },
+        { code: 'free:gorro_gris', name: 'Gorro de lana', slot: 'cabeza', style: 'gorro', color: '#5D626B', color2: '#D9DDE3', lvl: 5 },
+        { code: 'free:hoodie_gris', name: 'Hoodie gris', slot: 'torso', style: 'buzo', color: '#4A4F58', color2: '#D9DDE3', lvl: 5 },
+        { code: 'free:auriculares', name: 'Auriculares', slot: 'cabeza', style: 'auriculares', color: '#2A2A2E', color2: '#6CB4EE', lvl: 10, rarity: 'raro' },
+        { code: 'free:capa_roja', name: 'Capa roja', slot: 'espalda', style: 'capa', color: '#B83A3A', color2: '#D4AF37', lvl: 20, rarity: 'raro' },
+        { code: 'free:visor_dorado', name: 'Visor dorado', slot: 'ojos', style: 'visor', color: '#111111', color2: '#F3C64F', lvl: 30, rarity: 'epico' },
+        { code: 'free:aura_dorada', name: 'Aura dorada', slot: 'efecto', style: 'aura', color: '#F3C64F', color2: '#FFFFFF', lvl: 50, rarity: 'legendario' }
     ];
-    const SLOTS = [['cabeza', 'Cabeza'], ['ojos', 'Ojos'], ['cuello', 'Cuello'], ['torso', 'Torso'], ['abrigo', 'Abrigo'], ['piernas', 'Piernas'], ['pies', 'Calzado'], ['conjunto', 'Conjunto'], ['accesorio', 'Accesorio']];
+    const SLOTS = [['cabeza', 'Cabeza'], ['ojos', 'Ojos'], ['cuello', 'Cuello'], ['torso', 'Torso'], ['abrigo', 'Abrigo'], ['piernas', 'Piernas'], ['pies', 'Calzado'], ['conjunto', 'Traje completo'], ['accesorio', 'En la mano'], ['espalda', 'Espalda'], ['efecto', 'Efecto / aura']];
     const STYLES = {
-        cabeza: ['sombrero', 'galera', 'gorra', 'boina', 'laureles'], ojos: ['lentes', 'lentes_sol'], cuello: ['panuelo', 'bufanda'],
-        torso: ['remera', 'camiseta', 'buzo', 'fundador'], abrigo: ['poncho', 'chaleco', 'campera', 'levita'],
-        piernas: ['pantalon', 'bombacha', 'short'], pies: ['zapatillas', 'championes', 'botas', 'alpargatas'],
-        conjunto: ['futbolero', 'vestido'], accesorio: ['mate', 'mochila', 'bandera'], marco: ['marco']
+        cabeza: ['sombrero', 'galera', 'gorra', 'boina', 'laureles', 'casco', 'gorro', 'auriculares', 'corona'], ojos: ['lentes', 'lentes_sol', 'visor', 'antifaz'],
+        cuello: ['panuelo', 'bufanda', 'bandana', 'cadena'], torso: ['remera', 'camiseta', 'buzo', 'hoodie', 'fundador'],
+        abrigo: ['poncho', 'chaleco', 'campera', 'levita', 'bomber', 'tactico'], piernas: ['pantalon', 'bombacha', 'short', 'cargo'],
+        pies: ['zapatillas', 'championes', 'botas', 'alpargatas', 'neon'], conjunto: ['futbolero', 'vestido', 'ninja', 'astronauta', 'armadura'],
+        accesorio: ['mate', 'bandera', 'guitarra', 'tambor', 'pelota', 'trofeo'], espalda: ['mochila', 'capa', 'alas', 'jetpack'], efecto: ['aura', 'chispas'], marco: ['marco']
     };
     const REQUIRED = { torso: 'free:remera_azul', piernas: 'free:jean', pies: 'free:zap_blancas' };
     const DEFAULT_CHAR = { skin: 's3', hair: 'corto', hairColor: 'h1', eyes: 'normal', mouth: 'sonrisa', beard: 'none', bg: 'cielo', pose: 'parado', anim: 'none', equip: Object.assign({}, REQUIRED) };
@@ -257,7 +271,29 @@
         return out;
     }
 
-    // Dibujo del personaje -------------------------------------------
+    // Dibujo del personaje (respaldo SVG si no hay 3D) ------------------
+    const SVG_OK = new Set(['sombrero', 'galera', 'gorra', 'boina', 'laureles', 'lentes', 'lentes_sol', 'panuelo', 'bufanda', 'remera', 'camiseta', 'buzo', 'fundador',
+        'poncho', 'chaleco', 'campera', 'levita', 'pantalon', 'bombacha', 'short', 'zapatillas', 'championes', 'botas', 'alpargatas', 'futbolero', 'vestido', 'mate', 'bandera', 'mochila']);
+    const has3D = () => !!(window.Rod3D && Rod3D.supported);
+    // Imagen del personaje: 3D (se completa después de pintar) o SVG
+    function avatarImg(ch, override, w, h, cls) {
+        if (!has3D()) return avatarSVG(ch, { w, h, animate: false, equipOverride: override });
+        const data = esc(JSON.stringify({ ch: normalizeChar(ch), o: override || null, w, h }));
+        return `<img data-snap="${data}" width="${w}" height="${h}" alt="Personaje" class="${cls || ''}" style="width:${w}px;height:${h}px;background:linear-gradient(#17315A,#0A1628)">`;
+    }
+    function fillSnaps(root) {
+        if (!has3D() || !root) return;
+        const imgs = [...root.querySelectorAll('img[data-snap]')];
+        let i = 0;
+        (function next() {
+            const t0 = performance.now();
+            while (i < imgs.length && performance.now() - t0 < 24) {
+                const im = imgs[i++];
+                try { const d = JSON.parse(im.dataset.snap); im.src = Rod3D.snapshot(d.ch, d.o, d.w * 2, d.h * 2); im.removeAttribute('data-snap'); } catch (e) { }
+            }
+            if (i < imgs.length) requestAnimationFrame(next);
+        })();
+    }
     let uidSeq = 0;
     const ARMS = {
         parado: { L: [[68, 124], [60, 158], [58, 190]], R: [[132, 124], [140, 158], [142, 190]] },
@@ -420,7 +456,7 @@
         const c = normalizeChar(ch);
         const equip = Object.assign({}, c.equip, opts.equipOverride || {});
         if (opts.equipOverride && (opts.equipOverride.torso || opts.equipOverride.piernas)) delete equip.conjunto;
-        const get = slot => itemByCode(equip[slot]);
+        const get = slot => { const it = itemByCode(equip[slot]); return it && SVG_OK.has(it.style) ? it : null; };
         const u = `rv${++uidSeq}`;
         const skin = SKINS[c.skin] || SKINS.s3;
         const hairCol = (HAIRC.find(h => h[0] === c.hairColor) || HAIRC[0])[1];
@@ -480,6 +516,7 @@
     // =================================================================
     async function loadItems() {
         try { state.items = await rpc('rod_items'); state.installed = true; } catch (e) { state.items = []; }
+        if (window.Rod3D) Rod3D.setResolver(code => itemByCode(code));
     }
     async function loadMe() {
         const tok = window.PodUI && PodUI.token;
@@ -529,7 +566,7 @@
         free.forEach(f => parts.push(btn(f.code, esc(f.name), lv < f.lvl ? ` 🔒${f.lvl}` : '', lv < f.lvl)));
         store.forEach(i => {
             const mine = owns(i.code);
-            parts.push(mine ? btn(i.code, esc(i.name), ' ✓', false, 'border-emerald-400/40 text-emerald-200 hover:border-emerald-300')
+            parts.push(mine ? btn(i.code, esc(i.name), ' ✓', false, `${rar(i).cls} text-emerald-100 hover:border-emerald-300`)
                 : `<button type="button" data-goshop="${esc(i.code)}" class="px-3 py-1.5 rounded-lg text-xs border border-dashed border-rod-gold/30 text-gray-400 hover:text-rod-goldLight">${esc(i.name)} · ${i.exclusive ? 'exclusivo' : fmtPod(i.cost)}</button>`);
         });
         return `<div class="flex flex-wrap gap-2">${parts.join('')}</div>`;
@@ -564,7 +601,10 @@
             root.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-28">
-                    <div class="card-glass rounded-2xl p-4 flex justify-center"><div class="rounded-2xl overflow-hidden border-2 border-rod-gold/50 shadow-2xl">${avatarSVG(ch, { w: 260, h: 390 })}</div></div>
+                    <div class="card-glass rounded-2xl p-4 space-y-2">
+                        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-rod-gold/50 shadow-2xl" style="max-width:340px">${has3D() ? '<div id="rod-3d-slot"></div>' : avatarSVG(ch, { w: 260, h: 390 })}</div>
+                        ${has3D() ? '<p class="text-center text-[11px] text-gray-400">↔ Arrastrá para girar tu personaje</p>' : ''}
+                    </div>
                     <div class="card-glass rounded-2xl p-4 space-y-2">
                         <div class="flex items-center justify-between text-sm"><span class="font-bold text-white">Nivel ${lvi.lv}</span><span class="font-mono text-xs text-gray-400">${fmt(lvi.xp)} XP · faltan ${fmt(lvi.need)} XP</span></div>
                         <div class="w-full bg-rod-slate rounded-full h-2.5 overflow-hidden"><div class="gold-gradient h-full" style="width:${lvi.pct}%"></div></div>
@@ -582,6 +622,14 @@
                     <div class="card-glass rounded-2xl p-5 space-y-4">${panel}</div>
                 </div>
             </div>`;
+            const slot = $('rod-3d-slot');
+            if (slot) {
+                if (!state.viewerEl) {
+                    state.viewerEl = document.createElement('div');
+                    state.viewer = Rod3D.mount(state.viewerEl, ch, { w: 340, h: 476 });
+                } else if (state.viewer) state.viewer.setChar(ch);
+                slot.replaceWith(state.viewerEl);
+            }
             root.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { state.charTab = b.dataset.ctab; renderCharacter(); }));
             root.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { state.char[b.dataset.opt] = b.dataset.val; saveLocal(); renderCharacter(); }));
             root.querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => equip(b.dataset.equip, b.dataset.code)));
@@ -621,7 +669,7 @@
         const lvi = nextLevelInfo();
         box.innerHTML = `
             <div class="flex items-center gap-4">
-                <div class="rounded-xl overflow-hidden border border-rod-gold/40 shrink-0">${avatarSVG(state.char, { w: 96, h: 144, animate: false })}</div>
+                <div class="rounded-xl overflow-hidden border border-rod-gold/40 shrink-0">${avatarImg(state.char, null, 96, 144)}</div>
                 <div class="space-y-2 min-w-0">
                     <h3 class="font-bold text-lg text-white">Mi personaje</h3>
                     <p class="text-xs text-gray-400">Creá tu oriental digital: cabello, cara, ropa gaucha, celeste o urbana, fondos y animaciones. Solo lo ves vos.</p>
@@ -629,6 +677,7 @@
                     <button type="button" onclick="navigateTo('personaje')" class="${btnGold} px-4 py-2 text-sm">Editar personaje</button>
                 </div>
             </div>`;
+        fillSnaps(box);
     }
 
     // =================================================================
@@ -674,9 +723,12 @@
                             const mine = owns(i.code);
                             const isFrame = i.slot === 'marco';
                             const label = mine ? 'Ya es tuya · Equipar' : i.exclusive ? 'Exclusivo Fundador' : bal === null ? 'Ver' : bal < i.cost ? `Faltan ${fmt(i.cost - bal)}` : 'Comprar';
-                            return `<div class="card-glass rounded-2xl p-3 flex flex-col gap-2 ${mine ? 'border-emerald-400/50' : ''}">
-                                <button type="button" data-preview="${esc(i.code)}" class="rounded-xl overflow-hidden border border-rod-gold/20 flex justify-center bg-rod-navy" title="Previsualizar">
-                                    ${isFrame ? frameDemo(i, 'redondo', 140) : avatarSVG(state.char, { w: 120, h: 180, animate: false, equipOverride: { [i.slot]: i.code } })}
+                            const R = rar(i);
+                            return `<div class="card-glass rounded-2xl p-3 flex flex-col gap-2 border-2 ${R.cls} ${R.glow} transition hover:-translate-y-0.5">
+                                <button type="button" data-preview="${esc(i.code)}" class="relative rounded-xl overflow-hidden flex justify-center bg-rod-navy" title="Previsualizar">
+                                    ${isFrame ? frameDemo(i, 'redondo', 140) : avatarImg(state.char, { [i.slot]: i.code }, 130, 182)}
+                                    <span class="absolute top-1.5 left-1.5 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${R.chip}">${R.name}</span>
+                                    ${mine ? '<span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">✓ TUYA</span>' : ''}
                                 </button>
                                 <div class="font-bold text-sm text-white leading-tight">${esc(i.name)}</div>
                                 <div class="flex items-center justify-between text-xs"><span class="text-gray-400">${esc((SLOTS.find(s => s[0] === i.slot) || ['', 'Marco de perfil'])[1])}</span><span class="font-mono font-bold text-rod-goldLight">${i.exclusive ? '🎖️' : fmtPod(i.cost)}</span></div>
@@ -686,6 +738,7 @@
                     </div>
                 </div>`).join('')}
             <div class="card-glass rounded-2xl p-4 text-xs text-gray-300 space-y-1">
+                <p>• Rarezas: <span class="text-slate-200 font-bold">Común</span> · <span class="text-sky-300 font-bold">Raro</span> · <span class="text-fuchsia-300 font-bold">Épico</span> · <span class="text-amber-300 font-bold">Legendario</span>. Tocá una prenda para verla en 3D sobre tu personaje.</p>
                 <p>• La prenda comprada queda <strong>para siempre</strong> en tu inventario: la equipás o la quitás desde <a href="#personaje" class="underline text-rod-goldLight">Mi personaje</a> sin volver a pagar.</p>
                 <p>• Cada compra descuenta los POD en el servidor y queda en el historial de tu billetera. Los precios son orientativos y pueden ajustarse.</p>
                 <p>• Los marcos se usan en tu perfil público (redondeado o circular).</p>
@@ -693,6 +746,7 @@
         bindWardrobe(root);
     }
     function bindWardrobe(root) {
+        fillSnaps(root);
         root.querySelectorAll('[data-wtab]').forEach(b => b.addEventListener('click', () => { state.wardrobeTab = b.dataset.wtab; renderWardrobe(); }));
         root.querySelectorAll('[data-wcol]').forEach(b => b.addEventListener('click', () => { state.wardrobeCol = b.dataset.wcol; renderWardrobe(); }));
         root.querySelectorAll('[data-preview]').forEach(b => b.addEventListener('click', () => previewItem(b.dataset.preview)));
@@ -715,9 +769,9 @@
         const isFrame = i.slot === 'marco';
         openModal(`
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
-                <div class="flex justify-center"><div class="rounded-2xl overflow-hidden border-2 border-rod-gold/50">${isFrame ? frameDemo(i, 'circular', 220) : avatarSVG(state.char, { w: 220, h: 330, equipOverride: { [i.slot]: i.code } })}</div></div>
+                <div class="flex flex-col items-center gap-1"><div class="rounded-2xl overflow-hidden border-2 ${rar(i).cls}" style="width:260px">${isFrame ? frameDemo(i, 'circular', 220) : has3D() ? '<div id="rod-prev-3d"></div>' : avatarSVG(state.char, { w: 220, h: 330, equipOverride: { [i.slot]: i.code } })}</div>${!isFrame && has3D() ? '<span class="text-[11px] text-gray-400">↔ Arrastrá para girar</span>' : ''}</div>
                 <div class="space-y-3">
-                    <div class="text-xs uppercase tracking-wider text-rod-goldLight font-bold">Colección ${esc(i.collection)}</div>
+                    <div class="flex items-center gap-2"><span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${rar(i).chip}">${rar(i).name}</span><span class="text-xs uppercase tracking-wider text-rod-goldLight font-bold">Colección ${esc(i.collection)}</span></div>
                     <h3 class="font-serif text-2xl font-bold text-white">${esc(i.name)}</h3>
                     <p class="text-sm text-gray-300">${isFrame ? 'Marco para tu perfil público.' : 'Así se ve en tu personaje.'} ${i.exclusive ? 'Prenda exclusiva: no se compra ni se transfiere.' : ''}</p>
                     ${mine ? `<div class="text-emerald-300 font-bold text-sm">✓ Ya está en tu inventario</div>
@@ -733,6 +787,8 @@
                     <button type="button" data-close class="w-full ${btnDark} py-2.5 text-sm">Cerrar</button>
                 </div>
             </div>`);
+        const pv = $('rod-prev-3d');
+        if (pv) Rod3D.mount(pv, state.char, { w: 260, h: 364, override: { [i.slot]: i.code } });
         const eq = $('rod-equip-now');
         if (eq) eq.addEventListener('click', () => {
             closeModal();
@@ -1321,6 +1377,7 @@
                         <label class="text-xs text-gray-300">Color principal<input name="color" type="color" value="${esc(it.color)}" class="w-full h-10 rounded-lg bg-rod-navy border border-rod-gold/40"></label>
                         <label class="text-xs text-gray-300">Color secundario<input name="color2" type="color" value="${esc(it.color2)}" class="w-full h-10 rounded-lg bg-rod-navy border border-rod-gold/40"></label>
                         <label class="text-xs text-gray-300">Orden<input name="sort" type="number" value="${it.sort || 0}" class="${inputCls}"></label>
+                        <label class="text-xs text-gray-300">Rareza<select name="rarity" class="${inputCls}">${Object.entries(RARITY).map(([k, v]) => `<option value="${k}" ${(it.rarity || 'comun') === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
                     </div>
                     <label class="flex items-center gap-2 text-sm text-gray-200"><input type="checkbox" name="active" ${it.active ? 'checked' : ''} class="accent-rod-gold"> Visible en la tienda</label>
                     <label class="flex items-center gap-2 text-sm text-gray-200"><input type="checkbox" name="exclusive" ${it.exclusive ? 'checked' : ''} class="accent-rod-gold"> Exclusiva (no se vende; solo regalo)</label>
@@ -1341,7 +1398,8 @@
             const box = $('rod-item-prev');
             if (fake.slot === 'marco') { box.innerHTML = frameDemo(fake, 'circular', 150); return; }
             state.items.push(fake);
-            box.innerHTML = avatarSVG(DEFAULT_CHAR, { w: 120, h: 180, animate: false, equipOverride: { [fake.slot]: '__prev' } });
+            if (has3D()) { box.innerHTML = `<img width="140" height="196" src="${Rod3D.snapshot(DEFAULT_CHAR, { [fake.slot]: '__prev' }, 280, 392)}">`; }
+            else box.innerHTML = avatarSVG(DEFAULT_CHAR, { w: 120, h: 180, animate: false, equipOverride: { [fake.slot]: '__prev' } });
             state.items.pop();
         };
         fillStyles(); prev();
@@ -1354,7 +1412,8 @@
             e.preventDefault();
             const ok = await adminRpc('rod_admin_save_item', {
                 p_id: editId || null, p_code: f.code.value, p_name: f.name.value, p_collection: f.collection.value, p_slot: f.slot.value, p_style: f.style.value,
-                p_color: f.color.value, p_color2: f.color2.value, p_cost: parseInt(f.cost.value || '0', 10), p_exclusive: f.exclusive.checked, p_active: f.active.checked, p_sort: parseInt(f.sort.value || '0', 10)
+                p_color: f.color.value, p_color2: f.color2.value, p_cost: parseInt(f.cost.value || '0', 10), p_exclusive: f.exclusive.checked, p_active: f.active.checked, p_sort: parseInt(f.sort.value || '0', 10),
+                p_rarity: f.rarity.value
             }, editId ? 'Prenda actualizada.' : 'Prenda agregada a la tienda.');
             if (ok !== null) { state.admin.editItem = null; await loadAdminData(); await loadItems(); renderWardrobe(); adminItems(el, state.admin.data); }
         });
@@ -1404,8 +1463,17 @@
         document.head.appendChild(st);
     }
 
+    function on3DReady() {
+        if (!window.Rod3D) return;
+        Rod3D.setResolver(code => itemByCode(code));
+        state.viewerEl = null; state.viewer = null;
+        renderCharacter(); renderWardrobe();
+    }
+    window.addEventListener('rod3d-ready', on3DReady);
+
     async function init() {
         injectCSS();
+        if (window.Rod3D) Rod3D.setResolver(code => itemByCode(code));
         loadLocalChar();
         state.admin.key = adminKey();
         renderAdminChrome();

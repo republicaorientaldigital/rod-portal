@@ -16,7 +16,7 @@ create table if not exists public.rod_items (
   code       text not null unique check (code ~ '^[a-z0-9_]{2,40}$'),
   name       text not null check (char_length(name) between 2 and 60),
   collection text not null check (char_length(collection) between 2 and 40),
-  slot       text not null check (slot in ('cabeza','ojos','cuello','torso','abrigo','piernas','pies','conjunto','accesorio','marco')),
+  slot       text not null,
   style      text not null check (char_length(style) between 2 and 20),
   color      text not null default '#D4AF37' check (color ~ '^#[0-9A-Fa-f]{6}$'),
   color2     text not null default '#0F2342' check (color2 ~ '^#[0-9A-Fa-f]{6}$'),
@@ -25,6 +25,13 @@ create table if not exists public.rod_items (
   active     boolean not null default true,
   sort       int  not null default 0
 );
+-- Rareza (como en los juegos) y lugares del cuerpo, también si la tabla ya existía
+alter table public.rod_items add column if not exists rarity text not null default 'comun';
+alter table public.rod_items drop constraint if exists rod_items_slot_check;
+alter table public.rod_items add constraint rod_items_slot_check
+  check (slot in ('cabeza','ojos','cuello','torso','abrigo','piernas','pies','conjunto','accesorio','espalda','efecto','marco'));
+alter table public.rod_items drop constraint if exists rod_items_rarity_check;
+alter table public.rod_items add constraint rod_items_rarity_check check (rarity in ('comun','raro','epico','legendario'));
 
 create table if not exists public.rod_inventory (
   citizen_num bigint not null references public.citizens(num) on delete cascade,
@@ -97,35 +104,63 @@ begin
 end $$;
 
 -- ---------- Catálogo de vestimenta (solo agrega los códigos que falten) ----------
-insert into public.rod_items (code, name, collection, slot, style, color, color2, cost, exclusive, sort)
+insert into public.rod_items (code, name, collection, slot, style, color, color2, cost, exclusive, sort, rarity)
 select * from (values
-  ('fundador_camiseta',  'Camiseta Fundador ROD', 'Fundador',    'torso',    'fundador',   '#0F2342', '#F3C64F',   0, true,    1),
-  ('marco_fundador',     'Marco Fundador',        'Fundador',    'marco',    'marco',      '#F3C64F', '#0F2342',   0, true,    2),
-  ('bombacha_campo',     'Bombacha de campo',     'Gaucha',      'piernas',  'bombacha',   '#8B7355', '#5E4B36', 450, false,  10),
-  ('poncho_criollo',     'Poncho criollo',        'Gaucha',      'abrigo',   'poncho',     '#8E1B1B', '#F3C64F', 600, false,  11),
-  ('sombrero_gaucho',    'Sombrero gaucho',       'Gaucha',      'cabeza',   'sombrero',   '#1C1C1C', '#5E4B36', 350, false,  12),
-  ('botas_gauchas',      'Botas',                 'Gaucha',      'pies',     'botas',      '#3B2416', '#1C1C1C', 500, false,  13),
-  ('panuelo_rojo',       'Pañuelo',               'Gaucha',      'cuello',   'panuelo',    '#C0392B', '#FFFFFF', 200, false,  14),
-  ('camiseta_celeste',   'Camiseta celeste',      'Celeste',     'torso',    'camiseta',   '#6CB4EE', '#FFFFFF', 500, false,  20),
-  ('camiseta_blanca',    'Camiseta blanca',       'Celeste',     'torso',    'camiseta',   '#F5F5F5', '#6CB4EE', 400, false,  21),
-  ('conjunto_futbolero', 'Conjunto futbolero',    'Celeste',     'conjunto', 'futbolero',  '#6CB4EE', '#1C1C1C', 900, false,  22),
-  ('vestido_folklorico', 'Vestido folklórico',    'Tradicional', 'conjunto', 'vestido',    '#2E6DB4', '#FFFFFF', 700, false,  30),
-  ('chaleco_criollo',    'Chaleco criollo',       'Tradicional', 'abrigo',   'chaleco',    '#3E2A1E', '#D4AF37', 450, false,  31),
-  ('alpargatas',         'Alpargatas',            'Tradicional', 'pies',     'alpargatas', '#1C1C1C', '#E8DCC0', 250, false,  32),
-  ('buzo_rod',           'Buzo ROD',              'Urbana ROD',  'torso',    'buzo',       '#17315A', '#D4AF37', 650, false,  40),
-  ('campera_rod',        'Campera ROD',           'Urbana ROD',  'abrigo',   'campera',    '#0A1628', '#D4AF37', 900, false,  41),
-  ('championes_rod',     'Championes',            'Urbana ROD',  'pies',     'championes', '#FFFFFF', '#D4AF37', 800, false,  42),
-  ('lentes_rod',         'Lentes',                'Urbana ROD',  'ojos',     'lentes',     '#1C1C1C', '#6CB4EE', 300, false,  43),
-  ('galera_murguera',    'Galera murguera',       'Carnaval',    'cabeza',   'galera',     '#5B2C83', '#F3C64F', 400, false,  50),
-  ('levita_murga',       'Levita de murga',       'Carnaval',    'abrigo',   'levita',     '#5B2C83', '#F3C64F', 650, false,  51),
-  ('bufanda_rambla',     'Bufanda de la Rambla',  'Montevideo',  'cuello',   'bufanda',    '#2E86C1', '#FFFFFF', 220, false,  60),
-  ('boina_tacuarembo',   'Boina',                 'Tacuarembó',  'cabeza',   'boina',      '#1F3A5F', '#1F3A5F', 300, false,  61),
-  ('mochila_turismo',    'Mochila de viaje',      'Turismo',     'accesorio','mochila',    '#C2742F', '#3E2A1E', 280, false,  62),
-  ('marco_celeste',      'Marco Celeste',         'Marcos',      'marco',    'marco',      '#6CB4EE', '#FFFFFF', 150, false,  70),
-  ('marco_gaucho',       'Marco Gaucho',          'Marcos',      'marco',    'marco',      '#8E1B1B', '#F3C64F', 200, false,  71),
-  ('marco_carnaval',     'Marco Carnaval',        'Marcos',      'marco',    'marco',      '#5B2C83', '#F3C64F', 250, false,  72)
-) as v(code, name, collection, slot, style, color, color2, cost, exclusive, sort)
+  ('fundador_camiseta', 'Camiseta Fundador ROD', 'Fundador', 'torso', 'fundador', '#0F2342', '#F3C64F', 0, true, 1, 'legendario'),
+  ('marco_fundador', 'Marco Fundador', 'Fundador', 'marco', 'marco', '#F3C64F', '#0F2342', 0, true, 2, 'legendario'),
+  ('bombacha_campo', 'Bombacha de campo', 'Gaucha', 'piernas', 'bombacha', '#8B7355', '#5E4B36', 450, false, 10, 'comun'),
+  ('poncho_criollo', 'Poncho criollo', 'Gaucha', 'abrigo', 'poncho', '#8E1B1B', '#F3C64F', 600, false, 11, 'raro'),
+  ('sombrero_gaucho', 'Sombrero gaucho', 'Gaucha', 'cabeza', 'sombrero', '#1C1C1C', '#5E4B36', 350, false, 12, 'comun'),
+  ('botas_gauchas', 'Botas', 'Gaucha', 'pies', 'botas', '#3B2416', '#1C1C1C', 500, false, 13, 'comun'),
+  ('panuelo_rojo', 'Pañuelo', 'Gaucha', 'cuello', 'panuelo', '#C0392B', '#FFFFFF', 200, false, 14, 'comun'),
+  ('camiseta_celeste', 'Camiseta celeste', 'Celeste', 'torso', 'camiseta', '#6CB4EE', '#FFFFFF', 500, false, 20, 'comun'),
+  ('camiseta_blanca', 'Camiseta blanca', 'Celeste', 'torso', 'camiseta', '#F5F5F5', '#6CB4EE', 400, false, 21, 'comun'),
+  ('conjunto_futbolero', 'Conjunto futbolero', 'Celeste', 'conjunto', 'futbolero', '#6CB4EE', '#1C1C1C', 900, false, 22, 'raro'),
+  ('pelota', 'Pelota de fútbol', 'Celeste', 'accesorio', 'pelota', '#FFFFFF', '#111111', 200, false, 23, 'comun'),
+  ('trofeo_oro', 'Trofeo dorado', 'Celeste', 'accesorio', 'trofeo', '#F3C64F', '#3E2A1E', 1500, false, 24, 'epico'),
+  ('vestido_folklorico', 'Vestido folklórico', 'Tradicional', 'conjunto', 'vestido', '#2E6DB4', '#FFFFFF', 700, false, 30, 'raro'),
+  ('chaleco_criollo', 'Chaleco criollo', 'Tradicional', 'abrigo', 'chaleco', '#3E2A1E', '#D4AF37', 450, false, 31, 'comun'),
+  ('alpargatas', 'Alpargatas', 'Tradicional', 'pies', 'alpargatas', '#1C1C1C', '#E8DCC0', 250, false, 32, 'comun'),
+  ('tambor_candombe', 'Tambor de candombe', 'Tradicional', 'accesorio', 'tambor', '#8B5A2B', '#F3C64F', 700, false, 33, 'raro'),
+  ('buzo_rod', 'Buzo ROD', 'Urbana ROD', 'torso', 'buzo', '#17315A', '#D4AF37', 650, false, 40, 'comun'),
+  ('campera_rod', 'Campera ROD', 'Urbana ROD', 'abrigo', 'campera', '#0A1628', '#D4AF37', 900, false, 41, 'raro'),
+  ('championes_rod', 'Championes', 'Urbana ROD', 'pies', 'championes', '#FFFFFF', '#D4AF37', 800, false, 42, 'raro'),
+  ('lentes_rod', 'Lentes', 'Urbana ROD', 'ojos', 'lentes', '#1C1C1C', '#6CB4EE', 300, false, 43, 'comun'),
+  ('cargo_urbano', 'Pantalón cargo', 'Urbana ROD', 'piernas', 'cargo', '#4B5320', '#3B4A2A', 400, false, 44, 'comun'),
+  ('gorro_pompon', 'Gorro con pompón', 'Urbana ROD', 'cabeza', 'gorro', '#C0392B', '#FFFFFF', 250, false, 45, 'comun'),
+  ('cadena_oro', 'Cadena dorada', 'Urbana ROD', 'cuello', 'cadena', '#F3C64F', '#F3C64F', 1200, false, 46, 'epico'),
+  ('guitarra', 'Guitarra eléctrica', 'Urbana ROD', 'accesorio', 'guitarra', '#C0392B', '#1C1C1C', 800, false, 47, 'raro'),
+  ('hoodie_glitch', 'Hoodie Glitch', 'Gamer', 'torso', 'hoodie', '#1A1A2E', '#00E5FF', 1300, false, 80, 'epico'),
+  ('bomber_neon', 'Campera bomber neón', 'Gamer', 'abrigo', 'bomber', '#12121C', '#FF2BD6', 1400, false, 81, 'epico'),
+  ('zapas_neon', 'Zapatillas con luces', 'Gamer', 'pies', 'neon', '#1C1C1C', '#00E5FF', 900, false, 82, 'raro'),
+  ('auriculares_pro', 'Auriculares gamer', 'Gamer', 'cabeza', 'auriculares', '#1C1C1C', '#FF2BD6', 650, false, 83, 'raro'),
+  ('visor_neon', 'Visor neón', 'Gamer', 'ojos', 'visor', '#111111', '#00E5FF', 1100, false, 84, 'epico'),
+  ('jetpack', 'Jetpack ROD', 'Gamer', 'espalda', 'jetpack', '#8A8F98', '#E74C3C', 2200, false, 85, 'epico'),
+  ('aura_celeste', 'Aura celeste', 'Gamer', 'efecto', 'aura', '#6CB4EE', '#FFFFFF', 1600, false, 86, 'epico'),
+  ('casco_tactico', 'Casco táctico', 'Táctica', 'cabeza', 'casco', '#4B5320', '#2B2F1A', 700, false, 90, 'raro'),
+  ('chaleco_tactico', 'Chaleco táctico', 'Táctica', 'abrigo', 'tactico', '#3B4A2A', '#2B2F1A', 800, false, 91, 'raro'),
+  ('bandana_tactica', 'Bandana táctica', 'Táctica', 'cuello', 'bandana', '#2B2F1A', '#4B5320', 450, false, 92, 'raro'),
+  ('traje_ninja', 'Traje Sombra Oriental', 'Héroes', 'conjunto', 'ninja', '#15151F', '#C0392B', 1800, false, 100, 'epico'),
+  ('traje_astronauta', 'Traje Astronauta ROD', 'Héroes', 'conjunto', 'astronauta', '#EDEFF2', '#2E6DB4', 2000, false, 101, 'epico'),
+  ('capa_celeste', 'Capa celeste', 'Héroes', 'espalda', 'capa', '#6CB4EE', '#F3C64F', 900, false, 102, 'raro'),
+  ('armadura_sol', 'Armadura del Sol', 'Leyendas', 'conjunto', 'armadura', '#D4AF37', '#FFF1B0', 4000, false, 110, 'legendario'),
+  ('corona_sol', 'Corona del Sol', 'Leyendas', 'cabeza', 'corona', '#F3C64F', '#E74C3C', 3000, false, 111, 'legendario'),
+  ('alas_condor', 'Alas de cóndor', 'Leyendas', 'espalda', 'alas', '#F5F5F5', '#D4AF37', 3500, false, 112, 'legendario'),
+  ('aura_fuego', 'Aura de fuego', 'Leyendas', 'efecto', 'chispas', '#FF6A00', '#FFD000', 3000, false, 113, 'legendario'),
+  ('galera_murguera', 'Galera murguera', 'Carnaval', 'cabeza', 'galera', '#5B2C83', '#F3C64F', 400, false, 50, 'comun'),
+  ('levita_murga', 'Levita de murga', 'Carnaval', 'abrigo', 'levita', '#5B2C83', '#F3C64F', 650, false, 51, 'raro'),
+  ('antifaz_carnaval', 'Antifaz de carnaval', 'Carnaval', 'ojos', 'antifaz', '#5B2C83', '#F3C64F', 300, false, 52, 'comun'),
+  ('bufanda_rambla', 'Bufanda de la Rambla', 'Montevideo', 'cuello', 'bufanda', '#2E86C1', '#FFFFFF', 220, false, 60, 'comun'),
+  ('boina_tacuarembo', 'Boina', 'Tacuarembó', 'cabeza', 'boina', '#1F3A5F', '#1F3A5F', 300, false, 61, 'comun'),
+  ('mochila_turismo', 'Mochila de viaje', 'Turismo', 'espalda', 'mochila', '#C2742F', '#3E2A1E', 280, false, 62, 'comun'),
+  ('marco_celeste', 'Marco Celeste', 'Marcos', 'marco', 'marco', '#6CB4EE', '#FFFFFF', 150, false, 70, 'raro'),
+  ('marco_gaucho', 'Marco Gaucho', 'Marcos', 'marco', 'marco', '#8E1B1B', '#F3C64F', 200, false, 71, 'raro'),
+  ('marco_carnaval', 'Marco Carnaval', 'Marcos', 'marco', 'marco', '#5B2C83', '#F3C64F', 250, false, 72, 'raro'),
+  ('marco_neon', 'Marco Neón', 'Marcos', 'marco', 'marco', '#00E5FF', '#FF2BD6', 600, false, 73, 'epico')
+) as v(code, name, collection, slot, style, color, color2, cost, exclusive, sort, rarity)
 where not exists (select 1 from public.rod_items i where i.code = v.code);
+-- La mochila pasa a la espalda (si ya existía como accesorio)
+update public.rod_items set slot = 'espalda' where code = 'mochila_turismo';
 
 -- ---------- Funciones internas ----------
 
@@ -488,21 +523,23 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+drop function if exists public.rod_admin_save_item(text, bigint, text, text, text, text, text, text, text, int, boolean, boolean, int);
 create or replace function public.rod_admin_save_item(p_key text, p_id bigint, p_code text, p_name text, p_collection text,
-    p_slot text, p_style text, p_color text, p_color2 text, p_cost int, p_exclusive boolean, p_active boolean, p_sort int) returns bigint
+    p_slot text, p_style text, p_color text, p_color2 text, p_cost int, p_exclusive boolean, p_active boolean, p_sort int,
+    p_rarity text default 'comun') returns bigint
 language plpgsql security definer set search_path = public as $$
 declare rid bigint;
 begin
   perform _pod_require_admin(p_key);
   if p_id is null then
-    insert into rod_items (code, name, collection, slot, style, color, color2, cost, exclusive, active, sort)
+    insert into rod_items (code, name, collection, slot, style, color, color2, cost, exclusive, active, sort, rarity)
     values (lower(trim(p_code)), trim(p_name), trim(p_collection), p_slot, p_style, p_color, p_color2, p_cost,
-            coalesce(p_exclusive, false), coalesce(p_active, true), coalesce(p_sort, 0))
+            coalesce(p_exclusive, false), coalesce(p_active, true), coalesce(p_sort, 0), coalesce(p_rarity, 'comun'))
     returning id into rid;
   else
     update rod_items set name = trim(p_name), collection = trim(p_collection), slot = p_slot, style = p_style,
            color = p_color, color2 = p_color2, cost = p_cost, exclusive = coalesce(p_exclusive, false),
-           active = coalesce(p_active, true), sort = coalesce(p_sort, 0)
+           active = coalesce(p_active, true), sort = coalesce(p_sort, 0), rarity = coalesce(p_rarity, rarity)
      where id = p_id returning id into rid;
     if rid is null then raise exception 'prenda_invalida'; end if;
   end if;
@@ -572,7 +609,7 @@ grant execute on function public.rod_admin_citizens(text) to anon, authenticated
 grant execute on function public.rod_admin_edit_citizen(text, bigint, text, text) to anon, authenticated;
 grant execute on function public.rod_admin_delete_citizen(text, bigint) to anon, authenticated;
 grant execute on function public.rod_admin_give_item(text, text, text) to anon, authenticated;
-grant execute on function public.rod_admin_save_item(text, bigint, text, text, text, text, text, text, text, int, boolean, boolean, int) to anon, authenticated;
+grant execute on function public.rod_admin_save_item(text, bigint, text, text, text, text, text, text, text, int, boolean, boolean, int, text) to anon, authenticated;
 grant execute on function public.rod_admin_party_review(text, bigint, text, text) to anon, authenticated;
 grant execute on function public.rod_admin_save_news(text, bigint, text, text, text, boolean, boolean) to anon, authenticated;
 grant execute on function public.rod_admin_delete_news(text, bigint) to anon, authenticated;

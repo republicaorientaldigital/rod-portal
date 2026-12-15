@@ -104,3 +104,7 @@ Supabase → **SQL Editor** → pegar y ejecutar [`supabase-rod2.sql`](supabase-
 - **Personaje privado** (sección `#personaje`): piel, cabello, cara, barba, ropa, accesorios, fondos, poses y animaciones. Niveles por XP (1 POD ganado en actividades = 1 XP): nivel 5 prendas, 10 accesorios, 20 animaciones, 30 ropa especial, 50 legendarios. Solo lo ve su dueño (con su billetera); el panel admin no lo muestra.
 - **Boletín oficial** en Inicio.
 - **Modo administrador en la misma página:** botón «🔐 Admin» del menú → contraseña (la misma del panel POD). Con la sesión abierta aparece una barra de admin y herramientas en toda la web: editar/borrar ciudadanos desde el padrón, sumar/quitar POD, nueva clave de billetera, regalar prendas, publicar noticias, revisar partidos, y en el panel las pestañas Padrón, Partidos, Vestimenta, Noticias y Resumen. La sesión dura hasta salir o cerrar la pestaña.
+
+### Personaje 3D (rod3d.js)
+
+El personaje se dibuja en 3D con three.js (estilo videojuego: sombreado toon, contorno y plataforma de lobby). Se gira arrastrando, tiene animaciones (respirar, saludar, saltar, candombe, baile de la victoria) y la tienda muestra cada prenda en 3D. Rarezas: Común, Raro, Épico y Legendario. Lugares: cabeza, ojos, cuello, torso, abrigo, piernas, calzado, traje completo, en la mano, espalda (mochila, capa, alas, jetpack) y efecto (auras). Si el dispositivo no tiene WebGL, se usa el dibujo plano de respaldo.
