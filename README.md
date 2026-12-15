@@ -105,6 +105,6 @@ Supabase → **SQL Editor** → pegar y ejecutar [`supabase-rod2.sql`](supabase-
 - **Boletín oficial** en Inicio.
 - **Modo administrador en la misma página:** botón «🔐 Admin» del menú → contraseña (la misma del panel POD). Con la sesión abierta aparece una barra de admin y herramientas en toda la web: editar/borrar ciudadanos desde el padrón, sumar/quitar POD, nueva clave de billetera, regalar prendas, publicar noticias, revisar partidos, y en el panel las pestañas Padrón, Partidos, Vestimenta, Noticias y Resumen. La sesión dura hasta salir o cerrar la pestaña.
 
-### Personaje 3D (rod3d.js)
+### Avatar 3D (rod3d.js + avatar/rod-avatar.glb)
 
-El personaje se dibuja en 3D con three.js (estilo videojuego: sombreado toon, contorno y plataforma de lobby). Se gira arrastrando, tiene animaciones (respirar, saludar, saltar, candombe, baile de la victoria) y la tienda muestra cada prenda en 3D. Rarezas: Común, Raro, Épico y Legendario. Lugares: cabeza, ojos, cuello, torso, abrigo, piernas, calzado, traje completo, en la mano, espalda (mochila, capa, alas, jetpack) y efecto (auras). Si el dispositivo no tiene WebGL, se usa el dibujo plano de respaldo.
+Humanoide 3D propio generado en Blender por código (`avatar/build/build_avatar.py`): esqueleto de 19 huesos, ropa que comparte el esqueleto (acompaña cada movimiento), animaciones originales (idle, caminar, saludar, bailar, saltar y poses) y un único GLB comprimido (~0,5 MB). El visor se carga solo al abrir *Mi personaje* o la *Tienda*; tiene calidad automática/alta/baja y modo sin 3D. Prototipo aislado: `avatar/prototipo.html`. Auditoría, arquitectura, pruebas y reversión: [`docs/AVATAR-3D.md`](docs/AVATAR-3D.md).

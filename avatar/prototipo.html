@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROD · Prototipo de avatar 3D (sin conexión a POD)</title>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #0A1628; color: #fff; }
+  header { padding: 14px 18px; border-bottom: 1px solid #D4AF3755; }
+  header b { color: #F3C64F; letter-spacing: .04em; }
+  main { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 18px; padding: 18px; max-width: 1100px; margin: auto; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  #view { border-radius: 16px; overflow: hidden; border: 2px solid #D4AF3780; background: #17315A; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
+  button, select { background: #17315A; color: #fff; border: 1px solid #D4AF3766; border-radius: 10px; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+  button.on { background: #D4AF37; color: #0A1628; font-weight: 700; }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #F3C64F; margin: 0; }
+  .note { font-size: 12px; color: #9aa7bd; }
+  #stats { font: 12px monospace; color: #9aa7bd; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header><b>R.O.D.</b> · Prototipo aislado del avatar 3D — no se conecta a cuentas ni a POD.</header>
+<main>
+  <section>
+    <div id="view"></div>
+    <div class="row" id="acts"></div>
+    <div id="stats">cargando…</div>
+    <p class="note">Arrastrá para girar. Calidad: <select id="q"><option value="alta">Alta</option><option value="baja">Baja</option></select> (recarga la página)</p>
+  </section>
+  <section id="ui"></section>
+</main>
+<script type="module">
+import '../rod3d.js';
+const R = window.Rod3D;
+const C = (code, slot, style, color, color2) => ({ code, slot, style, color, color2 });
+const ITEMS = [
+  C('free:remera_azul','torso','remera','#2F5D9E','#1E3F6E'), C('free:jean','piernas','pantalon','#3B5B8C','#2A4268'), C('free:zap_blancas','pies','zapatillas','#F2F2F2','#9E9E9E'),
+  C('camiseta_celeste','torso','camiseta','#6CB4EE','#FFFFFF'), C('buzo_rod','torso','buzo','#17315A','#D4AF37'), C('hoodie_glitch','torso','hoodie','#1A1A2E','#00E5FF'), C('fundador','torso','fundador','#0F2342','#F3C64F'),
+  C('campera_rod','abrigo','campera','#0A1628','#D4AF37'), C('bomber_neon','abrigo','bomber','#12121C','#FF2BD6'), C('chaleco_criollo','abrigo','chaleco','#3E2A1E','#D4AF37'), C('chaleco_tactico','abrigo','tactico','#3B4A2A','#2B2F1A'), C('levita_murga','abrigo','levita','#5B2C83','#F3C64F'), C('poncho_criollo','abrigo','poncho','#8E1B1B','#F3C64F'),
+  C('short','piernas','short','#5D626B','#3E4148'), C('bombacha_campo','piernas','bombacha','#8B7355','#5E4B36'), C('cargo','piernas','cargo','#4B5320','#3B4A2A'),
+  C('championes','pies','championes','#FFFFFF','#D4AF37'), C('zapas_neon','pies','neon','#1C1C1C','#00E5FF'), C('alpargatas','pies','alpargatas','#1C1C1C','#E8DCC0'), C('botas','pies','botas','#3B2416','#1C1C1C'),
+  C('futbolero','conjunto','futbolero','#6CB4EE','#1C1C1C'), C('vestido','conjunto','vestido','#2E6DB4','#FFFFFF'), C('ninja','conjunto','ninja','#15151F','#C0392B'), C('astronauta','conjunto','astronauta','#EDEFF2','#2E6DB4'), C('armadura','conjunto','armadura','#D4AF37','#FFF1B0'),
+  C('sombrero','cabeza','sombrero','#1C1C1C','#5E4B36'), C('galera','cabeza','galera','#5B2C83','#F3C64F'), C('gorra','cabeza','gorra','#6CB4EE','#2E6DB4'), C('boina','cabeza','boina','#1F3A5F','#1F3A5F'), C('casco','cabeza','casco','#4B5320','#2B2F1A'), C('gorro','cabeza','gorro','#C0392B','#FFFFFF'), C('auriculares','cabeza','auriculares','#1C1C1C','#FF2BD6'), C('corona','cabeza','corona','#F3C64F','#E74C3C'), C('laureles','cabeza','laureles','#F3C64F','#AA8722'),
+  C('lentes','ojos','lentes','#1C1C1C','#6CB4EE'), C('lentes_sol','ojos','lentes_sol','#1C1C1C','#1C1C1C'), C('visor','ojos','visor','#111111','#00E5FF'), C('antifaz','ojos','antifaz','#5B2C83','#F3C64F'),
+  C('panuelo','cuello','panuelo','#C0392B','#FFFFFF'), C('bufanda','cuello','bufanda','#2E86C1','#FFFFFF'), C('bandana','cuello','bandana','#2B2F1A','#4B5320'), C('cadena','cuello','cadena','#F3C64F','#F3C64F'),
+  C('mate','accesorio','mate','#7A4A21','#C9CED6'), C('bandera','accesorio','bandera','#0F2342','#F3C64F'), C('guitarra','accesorio','guitarra','#C0392B','#1C1C1C'), C('tambor','accesorio','tambor','#8B5A2B','#F3C64F'), C('pelota','accesorio','pelota','#FFFFFF','#111111'), C('trofeo','accesorio','trofeo','#F3C64F','#3E2A1E'),
+  C('mochila','espalda','mochila','#C2742F','#3E2A1E'), C('capa','espalda','capa','#6CB4EE','#F3C64F'), C('alas','espalda','alas','#F5F5F5','#D4AF37'), C('jetpack','espalda','jetpack','#8A8F98','#E74C3C'),
+  C('aura','efecto','aura','#6CB4EE','#FFFFFF'), C('fuego','efecto','chispas','#FF6A00','#FFD000'),
+];
+R.setResolver(code => ITEMS.find(i => i.code === code) || null);
+document.getElementById('q').value = R.quality();
+document.getElementById('q').onchange = e => { R.setQuality(e.target.value); location.reload(); };
+const ch = { skin: 's3', hair: 'corto', hairColor: 'h1', eyes: 'normal', mouth: 'sonrisa', beard: 'none', bg: 'cielo', pose: 'parado', anim: 'none', height: 'medio', build: 'medio', equip: { torso: 'free:remera_azul', piernas: 'free:jean', pies: 'free:zap_blancas' } };
+const view = R.mount(document.getElementById('view'), ch, { w: 360, h: 504 });
+const t0 = performance.now();
+R.load().then(() => { document.getElementById('stats').textContent = `modelo cargado en ${Math.round(performance.now() - t0)} ms`; });
+const acts = document.getElementById('acts');
+[['Idle', 'idle'], ['Caminar', 'walk'], ['Saludar', 'wave'], ['Bailar', 'dance'], ['Saltar', 'jump'], ['Girar', 'turn']].forEach(([t, a]) => {
+  const b = document.createElement('button'); b.textContent = t;
+  b.onclick = () => a === 'turn' ? view.turn() : view.play(a);
+  acts.appendChild(b);
+});
+const OPTS = {
+  skin: ['s1', 's2', 's3', 's4', 's5', 's6'], hair: ['corto', 'rapado', 'rulos', 'largo', 'colita', 'mohicano', 'afro', 'pelado'],
+  hairColor: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8'], eyes: ['normal', 'grandes', 'feliz', 'guino'], mouth: ['sonrisa', 'seria', 'abierta', 'lengua'],
+  beard: ['none', 'bigote', 'barba'], height: ['bajo', 'medio', 'alto'], build: ['delgado', 'medio', 'robusto'], bg: ['cielo', 'noche', 'campo', 'rambla', 'estadio', 'carnaval', 'sol']
+};
+const SLOTS = ['cabeza', 'ojos', 'cuello', 'torso', 'abrigo', 'piernas', 'pies', 'conjunto', 'accesorio', 'espalda', 'efecto'];
+function render() {
+  const ui = document.getElementById('ui');
+  ui.innerHTML = Object.entries(OPTS).map(([k, list]) => `<h3>${k}</h3><div class="row">${list.map(v => `<button data-k="${k}" data-v="${v}" class="${ch[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>`).join('')
+    + SLOTS.map(s => `<h3>${s}</h3><div class="row"><button data-s="${s}" data-c="" class="${!ch.equip[s] ? 'on' : ''}">nada</button>${ITEMS.filter(i => i.slot === s).map(i => `<button data-s="${s}" data-c="${i.code}" class="${ch.equip[s] === i.code ? 'on' : ''}">${i.style}</button>`).join('')}</div>`).join('');
+  ui.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ch[b.dataset.k] = b.dataset.v; update(); });
+  ui.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const s = b.dataset.s, c = b.dataset.c;
+    if (c) ch.equip[s] = c; else delete ch.equip[s];
+    if ((s === 'torso' || s === 'piernas') && c) delete ch.equip.conjunto;
+    update();
+  });
+}
+function update() { view.setChar(ch); render(); }
+render();
+window.__proto = { ch, view, ITEMS };
+</script>
+</body>
+</html>

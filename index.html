@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>República Oriental Digital (ROD) — Proyecto Ficticio</title>
+    <!-- three.js para el avatar 3D (se carga solo al abrir el personaje o la tienda) -->
+    <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase: padrón público compartido -->
@@ -806,8 +811,6 @@
     <script src="pod.js"></script>
     <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
     <script src="rod2.js"></script>
-    <!-- Personaje 3D (three.js) -->
-    <script type="module" src="rod3d.js"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
     <script>

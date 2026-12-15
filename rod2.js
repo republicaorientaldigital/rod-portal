@@ -23,6 +23,7 @@
         me: null,              // rod_me
         token: null,
         char: null,            // personaje en edición
+        history: [],           // cambios para deshacer
         charTab: 'cuerpo',
         parties: null,
         news: [],
@@ -208,7 +209,9 @@
     const BEARD = [['none', 'Ninguna', 1], ['bigote', 'Bigote', 1], ['barba', 'Barba', 1]];
     const BGS = [['cielo', 'Cielo', 1], ['noche', 'Noche', 1], ['campo', 'Campo', 1], ['rambla', 'Rambla', 5], ['estadio', 'Estadio', 10], ['carnaval', 'Carnaval', 30], ['sol', 'Sol de Mayo (legendario)', 50]];
     const POSES = [['parado', 'Parado', 1], ['cintura', 'Manos en la cintura', 5], ['saludo', 'Saludo', 20], ['festejo', 'Festejo', 30]];
-    const ANIMS = [['none', 'Quieto', 1], ['respirar', 'Respirar', 1], ['saludar', 'Saludar', 5], ['saltar', 'Saltar', 10], ['candombe', 'Candombe', 20], ['baile', 'Baile de la victoria', 30]];
+    const ANIMS = [['none', 'Quieto (respira)', 1], ['saludar', 'Saludar', 1], ['caminar', 'Caminar', 1], ['saltar', 'Saltar', 5], ['baile', 'Bailar', 10], ['candombe', 'Candombe', 20]];
+    const HEIGHTS = [['bajo', 'Bajo', 1], ['medio', 'Medio', 1], ['alto', 'Alto', 1]];
+    const BUILDS = [['delgado', 'Delgado', 1], ['medio', 'Medio', 1], ['robusto', 'Robusto', 1]];
     const RARITY = {
         comun: { name: 'Común', cls: 'border-slate-400/50', chip: 'bg-slate-500/30 text-slate-100', glow: '' },
         raro: { name: 'Raro', cls: 'border-sky-400/70', chip: 'bg-sky-500/30 text-sky-100', glow: 'shadow-[0_0_18px_rgba(56,189,248,.25)]' },
@@ -274,12 +277,24 @@
     // Dibujo del personaje (respaldo SVG si no hay 3D) ------------------
     const SVG_OK = new Set(['sombrero', 'galera', 'gorra', 'boina', 'laureles', 'lentes', 'lentes_sol', 'panuelo', 'bufanda', 'remera', 'camiseta', 'buzo', 'fundador',
         'poncho', 'chaleco', 'campera', 'levita', 'pantalon', 'bombacha', 'short', 'zapatillas', 'championes', 'botas', 'alpargatas', 'futbolero', 'vestido', 'mate', 'bandera', 'mochila']);
-    const has3D = () => !!(window.Rod3D && Rod3D.supported);
+    const has3D = () => !!(window.Rod3D && Rod3D.supported && Rod3D.ready);
+    // El módulo 3D (three.js + modelo GLB) se carga recién cuando hace falta
+    const q3d = () => { try { return localStorage.getItem('rod3d_quality') || 'auto'; } catch (e) { return 'auto'; } };
+    let loading3D = null;
+    function ensure3D() {
+        if (q3d() === 'off') return Promise.resolve(false);
+        if (has3D()) return Promise.resolve(true);
+        if (!loading3D) loading3D = import('./rod3d.js?v=2')
+            .then(() => { Rod3D.setResolver(code => itemByCode(code)); return Rod3D.supported ? Rod3D.load() : null; })
+            .then(() => has3D())
+            .catch(e => { console.warn('3D no disponible', e); loading3D = null; return false; });
+        return loading3D;
+    }
     // Imagen del personaje: 3D (se completa después de pintar) o SVG
     function avatarImg(ch, override, w, h, cls) {
         if (!has3D()) return avatarSVG(ch, { w, h, animate: false, equipOverride: override });
         const data = esc(JSON.stringify({ ch: normalizeChar(ch), o: override || null, w, h }));
-        return `<img data-snap="${data}" width="${w}" height="${h}" alt="Personaje" class="${cls || ''}" style="width:${w}px;height:${h}px;background:linear-gradient(#17315A,#0A1628)">`;
+        return `<img data-snap="${data}" width="${w}" height="${h}" alt="Personaje" class="${cls || ''}" style="width:100%;max-width:${Math.round(w * 1.8)}px;height:auto;aspect-ratio:${w}/${h};display:block;margin:auto;background:linear-gradient(#17315A,#0A1628)">`;
     }
     function fillSnaps(root) {
         if (!has3D() || !root) return;
@@ -586,7 +601,9 @@
                     <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Color de pelo</div>${optionBtns(HAIRC.map(([k, , m], i) => [k, ['Negro', 'Castaño', 'Cobrizo', 'Rubio', 'Canoso', 'Pelirrojo', 'Celeste', 'Dorado'][i], m]), ch.hairColor, 'hairColor', id => HAIRC.find(h => h[0] === id)[1])}</div>
                     <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Ojos</div>${optionBtns(EYES, ch.eyes, 'eyes')}</div>
                     <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Boca</div>${optionBtns(MOUTH, ch.mouth, 'mouth')}</div>
-                    <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Barba</div>${optionBtns(BEARD, ch.beard, 'beard')}</div>`;
+                    <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Barba</div>${optionBtns(BEARD, ch.beard, 'beard')}</div>
+                    <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Altura</div>${optionBtns(HEIGHTS, ch.height || 'medio', 'height')}</div>
+                    <div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">Contextura</div>${optionBtns(BUILDS, ch.build || 'medio', 'build')}</div>`;
             } else if (state.charTab === 'ropa') {
                 panel = SLOTS.map(([slot, label]) => `<div class="space-y-1.5"><div class="text-xs font-bold uppercase text-rod-goldLight">${label}</div>${slotChoices(slot)}</div>`).join('')
                     + `<p class="text-[11px] text-gray-400">✓ = en tu inventario (comprada, Fundador o regalo). Las prendas compradas se equipan y se quitan sin volver a pagar. Las punteadas se compran en la <a href="#tienda" class="underline text-rod-goldLight">Tienda</a>.</p>`;
@@ -602,17 +619,25 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-28">
                     <div class="card-glass rounded-2xl p-4 space-y-2">
-                        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-rod-gold/50 shadow-2xl" style="max-width:340px">${has3D() ? '<div id="rod-3d-slot"></div>' : avatarSVG(ch, { w: 260, h: 390 })}</div>
-                        ${has3D() ? '<p class="text-center text-[11px] text-gray-400">↔ Arrastrá para girar tu personaje</p>' : ''}
+                        <div class="relative mx-auto rounded-2xl overflow-hidden border-2 border-rod-gold/50 shadow-2xl" style="max-width:340px">${has3D() ? '<div id="rod-3d-slot"></div>' : avatarSVG(ch, { w: 340, h: 476 })}
+                            ${!has3D() && q3d() !== 'off' ? '<div class="absolute inset-x-0 bottom-3 flex justify-center"><span class="px-3 py-1.5 rounded-full bg-rod-navy/90 border border-rod-gold/40 text-xs text-rod-goldLight animate-pulse">Cargando modelo 3D…</span></div>' : ''}</div>
+                        ${has3D() ? `<div class="flex flex-wrap justify-center gap-1.5">${[['wave', '👋 Saludar'], ['walk', '🚶 Caminar'], ['dance', '💃 Bailar'], ['jump', '⤴ Saltar'], ['turn', '↻ Girar']].map(([a, t]) => `<button type="button" data-play="${a}" class="px-2.5 py-1.5 rounded-lg text-xs border border-rod-gold/30 text-gray-200 hover:border-rod-goldLight">${t}</button>`).join('')}</div>
+                        <p class="text-center text-[11px] text-gray-400">↔ Arrastrá para girar tu personaje</p>` : ''}
+                        <label class="flex items-center justify-center gap-2 text-[11px] text-gray-400">Calidad
+                            <select id="rod-q3d" class="px-2 py-1 rounded-lg bg-rod-navy border border-rod-gold/30 text-xs text-white">
+                                ${[['auto', 'Automática'], ['alta', 'Alta'], ['baja', 'Baja (celulares)'], ['off', 'Sin 3D']].map(([k, t]) => `<option value="${k}" ${q3d() === k ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select></label>
                     </div>
                     <div class="card-glass rounded-2xl p-4 space-y-2">
                         <div class="flex items-center justify-between text-sm"><span class="font-bold text-white">Nivel ${lvi.lv}</span><span class="font-mono text-xs text-gray-400">${fmt(lvi.xp)} XP · faltan ${fmt(lvi.need)} XP</span></div>
                         <div class="w-full bg-rod-slate rounded-full h-2.5 overflow-hidden"><div class="gold-gradient h-full" style="width:${lvi.pct}%"></div></div>
                         <p class="text-[11px] text-gray-400">Ganás XP con videos, comentarios y desafíos (1 POD ganado = 1 XP). Desbloqueos: nivel 5 prendas · 10 accesorios · 20 animaciones · 30 ropa especial · 50 legendarios.</p>
                     </div>
+                    ${dirty() ? '<div class="text-[11px] text-amber-200 text-center">Tenés cambios sin guardar.</div>' : ''}
                     <div class="flex gap-2">
                         <button type="button" id="rod-char-save" class="flex-1 ${btnGold} py-3">Guardar personaje</button>
-                        <button type="button" id="rod-char-reset" class="${btnDark} px-4 py-3 text-sm">Deshacer</button>
+                        <button type="button" id="rod-char-undo" ${state.history.length ? '' : 'disabled'} class="${btnDark} px-3 py-3 text-sm" title="Deshacer el último cambio">↶</button>
+                        <button type="button" id="rod-char-reset" ${dirty() ? '' : 'disabled'} class="${btnDark} px-3 py-3 text-sm">Descartar</button>
                     </div>
                     <p class="text-[11px] text-gray-400 flex gap-1.5"><span>🔒</span><span>Tu personaje es <strong>privado</strong>: solo lo ves vos con tu billetera. No aparece en el padrón ni en el panel de administración.</span></p>
                 </div>
@@ -631,16 +656,38 @@
                 slot.replaceWith(state.viewerEl);
             }
             root.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { state.charTab = b.dataset.ctab; renderCharacter(); }));
-            root.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { state.char[b.dataset.opt] = b.dataset.val; saveLocal(); renderCharacter(); }));
+            root.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { remember(); state.char[b.dataset.opt] = b.dataset.val; saveLocal(); renderCharacter(); }));
+            root.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => { if (!state.viewer) return; b.dataset.play === 'turn' ? state.viewer.turn() : state.viewer.play(b.dataset.play); }));
+            const qs = $('rod-q3d');
+            if (qs) qs.addEventListener('change', () => {
+                try { qs.value === 'auto' ? localStorage.removeItem('rod3d_quality') : localStorage.setItem('rod3d_quality', qs.value); } catch (e) { }
+                if (state.viewer) state.viewer.destroy();
+                state.viewerEl = null; state.viewer = null;
+                renderCharacter();
+                if (qs.value !== 'off') ensure3D().then(ok => ok && renderCharacter());
+            });
+            const ub = $('rod-char-undo');
+            if (ub) ub.addEventListener('click', () => { const prev = state.history.pop(); if (prev) { state.char = normalizeChar(JSON.parse(prev)); saveLocal(); renderCharacter(); } });
             root.querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => equip(b.dataset.equip, b.dataset.code)));
             root.querySelectorAll('[data-goshop]').forEach(b => b.addEventListener('click', () => { state.wardrobeTab = 'vestimenta'; window.navigateTo('tienda'); }));
             $('rod-char-save').addEventListener('click', saveCharacter);
-            $('rod-char-reset').addEventListener('click', () => { state.char = normalizeChar(state.me && state.me.character); renderCharacter(); });
+            $('rod-char-reset').addEventListener('click', () => { remember(); state.char = normalizeChar(state.me && state.me.character); saveLocal(); renderCharacter(); });
         }
         renderCharacterMini();
     }
 
+    // Historial para deshacer antes de confirmar
+    function remember() {
+        state.history.push(JSON.stringify(state.char));
+        if (state.history.length > 40) state.history.shift();
+    }
+    function dirty() {
+        const saved = normalizeChar(state.me && state.me.character);
+        const strip = c => JSON.stringify(Object.assign({}, c, { model: 0, version: 0 }));
+        return !!state.token && strip(saved) !== strip(state.char || saved);
+    }
     function equip(slot, code) {
+        remember();
         state.char.equip = Object.assign({}, state.char.equip);
         if (code) state.char.equip[slot] = code; else delete state.char.equip[slot];
         if (slot === 'conjunto' && code) { /* el conjunto tapa torso y piernas */ }
@@ -654,9 +701,12 @@
         if (!state.token) { toast('Guardado en este navegador', 'Activá tu billetera para guardarlo en tu cuenta.'); return; }
         const btn = $('rod-char-save'); if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
         try {
+            state.char.model = 'rod-humano'; state.char.version = 1;
             await rpc('rod_save_character', { p_token: state.token, p_data: state.char });
             if (state.me) state.me.character = JSON.parse(JSON.stringify(state.char));
-            toast('Personaje guardado', 'Tus cambios quedaron guardados.');
+            state.history = [];
+            toast('Personaje guardado', 'Tus cambios quedaron guardados en tu cuenta.');
+            renderCharacter();
         } catch (e) {
             toast('No se pudo guardar', errMsg(e), 'error');
         }
@@ -1441,8 +1491,8 @@
         renderStages();
     }
     function onSection(id) {
-        if (id === 'personaje') refreshMine();
-        if (id === 'tienda') { loadItems().then(refreshMine); }
+        if (id === 'personaje') { refreshMine(); ensure3D(); }
+        if (id === 'tienda') { loadItems().then(refreshMine); ensure3D(); }
         if (id === 'parlamento') loadParties().then(() => { renderParties(); fillPartySelect(); });
         if (id === 'inicio') loadNews().then(renderNews);
     }
@@ -1466,6 +1516,7 @@
     function on3DReady() {
         if (!window.Rod3D) return;
         Rod3D.setResolver(code => itemByCode(code));
+        if (state.viewer) state.viewer.destroy();
         state.viewerEl = null; state.viewer = null;
         renderCharacter(); renderWardrobe();
     }
@@ -1473,8 +1524,8 @@
 
     async function init() {
         injectCSS();
-        if (window.Rod3D) Rod3D.setResolver(code => itemByCode(code));
         loadLocalChar();
+        if (/^#(personaje|avatar|tienda|ropa|vestimenta)/.test(location.hash)) ensure3D();
         state.admin.key = adminKey();
         renderAdminChrome();
         renderCharacter(); renderWardrobe(); renderNews(); renderParties();
