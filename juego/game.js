@@ -516,7 +516,7 @@ const VTYPES = {
 };
 const vehicles = [];
 function wheel(r, w) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 12), new THREE.MeshLambertMaterial({ color: '#222' })); m.rotation.z = Math.PI / 2; m.castShadow = true; return m; }
-function makeVehicle(type, x, z, h, color) {
+function buildVehicleMesh(type, color) {
     const g = new THREE.Group();
     const L = (c) => new THREE.MeshLambertMaterial({ color: c });
     const glass = new THREE.MeshLambertMaterial({ color: '#9CC9E6' });
@@ -545,6 +545,10 @@ function makeVehicle(type, x, z, h, color) {
         [[-1.25, 3.4], [1.25, 3.4], [-1.25, -3.2], [1.25, -3.2]].forEach(([wx, wz]) => { const w = wheel(0.55, 0.4); w.position.set(wx, 0.55, wz); g.add(w); wheels.push(w); });
     }
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+    return { g, wheels };
+}
+function makeVehicle(type, x, z, h, color) {
+    const { g, wheels } = buildVehicleMesh(type, color);
     g.position.set(x, 0, z); g.rotation.y = h; world.add(g);
     const v = { type, t: VTYPES[type], obj: g, wheels, x, z, h, speed: 0, color };
     vehicles.push(v); return v;
@@ -586,11 +590,15 @@ world.add(player.obj);
 const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false }));
 shadowDisc.rotation.x = -Math.PI / 2; world.add(shadowDisc);
 let nameSprite = null;
+function nameTag(n, color = '#F3C64F') {
+    const tex = canvasTex(512, 96, (x, w, h) => { x.fillStyle = 'rgba(10,22,40,.75)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 40); x.fill(); x.fillStyle = color; x.font = '800 54px system-ui, Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, w / 2, h / 2 + 2); });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    sp.scale.set(1.15, 0.22, 1); sp.position.y = 2.25; sp.renderOrder = 5;
+    return sp;
+}
 function setName(n) {
     if (nameSprite) { player.obj.remove(nameSprite); nameSprite.material.map.dispose(); }
-    const tex = canvasTex(512, 96, (x, w, h) => { x.fillStyle = 'rgba(10,22,40,.75)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 40); x.fill(); x.fillStyle = '#F3C64F'; x.font = '800 54px system-ui, Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, w / 2, h / 2 + 2); });
-    nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-    nameSprite.scale.set(1.15, 0.22, 1); nameSprite.position.y = 2.25; nameSprite.renderOrder = 5; player.obj.add(nameSprite);
+    nameSprite = nameTag(n); player.obj.add(nameSprite);
 }
 function fallbackAvatar() {   // si no carga el modelo 3D
     const g = new THREE.Group();
@@ -619,6 +627,8 @@ addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('playBtn').click(); return; }
     keys[e.code] = true;
     if (e.code === 'KeyE' && !e.repeat) input.use = true;
+    if (e.code === 'Digit1' && !e.repeat && started && !paused) emote('wave');
+    if (e.code === 'Digit2' && !e.repeat && started && !paused) emote('dance');
     if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
     if (e.code === 'KeyM' && !e.repeat && started) toggleMap();
     if (e.code === 'Escape' && started) { if (mapOpen) toggleMap(false); else if (!paused) pause(true); }
@@ -626,7 +636,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const cv = renderer.domElement;
-cv.addEventListener('click', () => { if (!isTouch && started && !paused && document.pointerLockElement !== cv) cv.requestPointerLock?.(); });
+function lockPointer() { try { const p = cv.requestPointerLock?.(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+cv.addEventListener('click', () => { if (!isTouch && started && !paused && document.pointerLockElement !== cv) lockPointer(); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && started && !paused && !mapOpen && !isTouch) pause(true); });
 addEventListener('mousemove', e => {
     if (paused || isTouch) return;
@@ -653,6 +664,8 @@ addEventListener('wheel', e => { if (!paused) camDist = clamp(camDist + Math.sig
     btn('tJump', b => { input.jump = true; keys.Space = true; b.classList.add('on'); }, b => { keys.Space = false; b.classList.remove('on'); });
     btn('tRun', b => { input.run = !input.run; b.classList.toggle('on', input.run); });
     btn('tUse', () => { input.use = true; });
+    btn('tWave', () => emote('wave'));
+    btn('tDance', () => emote('dance'));
 })();
 
 // =====================================================================
@@ -720,6 +733,7 @@ function drawMap(ctx, W, H, opts = {}) {
         if (opts.big) { ctx.font = '700 18px system-ui, Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,22,40,.85)'; ctx.strokeText(c.name, a, b - 14); ctx.fillStyle = v ? '#F3C64F' : '#FFFFFF'; ctx.fillText(c.name, a, b - 14); }
     });
     if (opts.big) MATES.forEach(m => { if (save.mates[m.id]) return; });
+    if (online) online.remotesForMap().forEach(r => { const [a, b] = P(r.x, r.z); ctx.fillStyle = '#6CB4EE'; ctx.strokeStyle = '#0F2342'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(a, b, opts.big ? 7 : Math.max(3, W / 60), 0, TAU); ctx.fill(); ctx.stroke(); });
     const px = player.inVehicle ? player.inVehicle.x : player.x, pz = player.inVehicle ? player.inVehicle.z : player.z;
     const h = player.inVehicle ? player.inVehicle.h : player.h;
     const [a, b] = P(px, pz), s = opts.big ? 16 : Math.max(7, W / 26);
@@ -735,7 +749,7 @@ function toggleMap(force) {
     mapOpen = force === undefined ? !mapOpen : force;
     $('bigmap').classList.toggle('hidden', !mapOpen);
     if (mapOpen) { if (document.pointerLockElement) document.exitPointerLock(); bigInfo = drawMap($('bigC').getContext('2d'), 900, 996, { big: true }); }
-    else if (!isTouch && started && !paused) cv.requestPointerLock?.();
+    else if (!isTouch && started && !paused) lockPointer();
 }
 $('bigC').addEventListener('click', e => {
     const r = e.target.getBoundingClientRect(), kx = 900 / r.width, ky = 996 / r.height;
@@ -750,6 +764,13 @@ $('bigC').addEventListener('click', e => {
 });
 $('bigmap').addEventListener('click', () => toggleMap(false));
 
+// gestos: saludar y bailar (se ven también en línea)
+function emote(kind) {
+    if (player.inVehicle || !player.av) return;
+    if (kind === 'dance') { player.av.play('dance', true); player.dancing = true; }
+    else player.av.play('wave');
+    online?.emote(kind);
+}
 // =====================================================================
 // Lógica
 // =====================================================================
@@ -779,6 +800,7 @@ function exitVehicle() {
 }
 
 let distAcc = 0;
+let online = null;
 function updateVehicle(v, dt) {
     const t = v.t;
     let thr = 0, steer = 0;
@@ -834,12 +856,12 @@ function updatePlayer(dt) {
         moving = true;
     }
     // salto y gravedad
-    if (input.jump && player.grounded) { player.vy = 7.2; player.grounded = false; player.av?.play('jump'); }
+    if (input.jump && player.grounded) { player.vy = 7.2; player.grounded = false; player.av?.play('jump'); online?.emote('jump'); }
     player.vy -= 22 * dt; player.y += player.vy * dt;
     if (player.y <= 0) { player.y = 0; player.vy = 0; player.grounded = true; }
     // animación
     if (player.av) {
-        if (moving !== player.moving) { player.av.play(moving ? 'walk' : 'idle', true); player.moving = moving; }
+        if (moving !== player.moving || (moving && player.dancing)) { player.av.play(moving ? 'walk' : 'idle', true); player.moving = moving; player.dancing = false; }
         if (player.av.current) player.av.current.timeScale = moving ? (run ? 1.9 : 1.05) : 1;
     }
     player.obj.position.set(player.x, player.y, player.z); player.obj.rotation.y = player.h;
@@ -921,11 +943,13 @@ function frame() {
         }
         if (player.inVehicle) updateVehicle(player.inVehicle, dt); else updatePlayer(dt);
         updateWorldState(dt, t);
+        online?.update(dt, t);
         saveTimer -= dt;
         if (saveTimer <= 0) { saveTimer = 3; save.pos = [Math.round(player.x * 10) / 10, Math.round(player.z * 10) / 10]; persist(); }
     }
     input.use = false; input.jump = false;
     if (player.av) player.av.update(paused ? 0 : dt, t);
+    if (online && (paused || mapOpen || !started)) online.update(dt, t, true);
     updateCamera(dt);
     if (!started) { camYaw += dt * 0.08; }
     miniTimer -= dt;
@@ -938,7 +962,7 @@ function pause(on) {
     if (on && document.pointerLockElement) document.exitPointerLock();
     if (on) persist();
 }
-$('resumeBtn').addEventListener('click', () => { pause(false); if (!isTouch) cv.requestPointerLock?.(); });
+$('resumeBtn').addEventListener('click', () => { pause(false); if (!isTouch) lockPointer(); });
 $('menuBtn').addEventListener('click', () => started && pause(true));
 $('qualBtn').textContent = `Calidad: ${quality}`;
 $('qualBtn').addEventListener('click', () => { quality = quality === 'alta' ? 'baja' : 'alta'; try { localStorage.setItem('rodgame_quality', quality); } catch (e) { } persist(); location.reload(); });
@@ -953,7 +977,7 @@ const bar = $('loadI');
 bar.style.width = '35%';
 renderMissions();
 frame();
-window.__rodgame = { player, vehicles, CITIES, keys, save, onLand, deptAt, collide };   // para pruebas desde la consola
+window.__rodgame = { player, vehicles, CITIES, keys, save, onLand, deptAt, collide, get online() { return online; } };   // para pruebas desde la consola
 (async function boot() {
     let av = null;
     try {
@@ -970,8 +994,9 @@ $('playBtn').addEventListener('click', () => {
     save.name = n; setName(n); persist();
     $('start').classList.add('hidden'); started = true; paused = false;
     camYaw = player.h + Math.PI;
-    if (!isTouch) cv.requestPointerLock?.();
+    if (!isTouch) lockPointer();
     const d = deptAt(player.x, player.z); curDept = null;
     setTimeout(() => { $('hint').style.transition = 'opacity 1s'; $('hint').style.opacity = 0; }, 12000);
+    if (!online) import('./online.js?v=1').then(m => { online = m.startOnline({ THREE, Rod3D, world, player, save, FREE_ITEMS, readChar, buildVehicleMesh, nameTag, fallbackAvatar, toast, DEPTS, getDept: () => curDept, isTouch }); }).catch(e => console.warn('ROD GAME: sin modo en línea', e));
     if (!Object.keys(save.depts).length) setTimeout(() => toast('Seguí las rutas, subite a un auto con E y buscá los mates dorados 🧉'), 3500);
 });

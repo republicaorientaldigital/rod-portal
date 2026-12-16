@@ -21,6 +21,12 @@
   #coins { padding:7px 12px; font-weight:800; font-size:15px; color:var(--goldL); }
   .coin { display:inline-block; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#FFE9A3,#D4AF37 60%,#8a6d1c); box-shadow:0 0 0 1.5px #8a6d1c inset; vertical-align:-2px; margin-right:6px; }
   #coins small { display:block; font-weight:500; font-size:10px; color:#9fb3cc; letter-spacing:.02em; }
+  #online { padding:5px 11px; font-size:12px; font-weight:600; color:#dce6f2; }
+  #online i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; background:#9aa6b6; }
+  #online b { color:var(--cel); }
+  #playersList { max-width:380px; margin:14px auto 0; text-align:left; font-size:13.5px; max-height:30vh; overflow:auto; }
+  #playersList .pl { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,.08); }
+  #playersList button { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:8px; padding:3px 9px; font-size:12px; cursor:pointer; font-family:inherit; }
   #where { padding:6px 11px; font-size:13px; font-weight:700; }
   #where span { color:var(--cel); }
   #missions { padding:9px 11px; width:248px; font-size:12.5px; pointer-events:auto; }
@@ -85,6 +91,9 @@
   .tbtn.on { background:rgba(212,175,55,.85); color:var(--navy2); }
   #tJump { right:calc(22px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:76px; height:76px; }
   #tRun { right:calc(110px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .tbtn.small { width:46px; height:46px; font-size:20px; }
+  #tWave { right:calc(118px + env(safe-area-inset-right)); bottom:calc(100px + env(safe-area-inset-bottom)); }
+  #tDance { right:calc(170px + env(safe-area-inset-right)); bottom:calc(84px + env(safe-area-inset-bottom)); }
   #tUse { right:calc(36px + env(safe-area-inset-right)); bottom:calc(118px + env(safe-area-inset-bottom)); }
   body.touch #speedo { bottom:auto; top:calc(240px + env(safe-area-inset-top)); }
   body.touch #prompt { bottom:calc(170px + env(safe-area-inset-bottom)); }
@@ -101,6 +110,7 @@
 
 <div class="hud" id="topleft">
   <div class="panel" id="coins"><i class="coin"></i><span id="coinN">0</span> monedas ROD<small>del juego · sin valor real</small></div>
+  <div class="panel" id="online"><i></i>sin conexión</div>
   <div class="panel" id="where">📍 <span id="whereT">Uruguay</span></div>
   <div class="panel" id="missions"><h4 id="missionsH"><span>Misiones</span><span id="missionsC">0/0</span></h4><ul id="missionList"></ul></div>
 </div>
@@ -110,13 +120,15 @@
 <div class="hud panel" id="prompt"></div>
 <div class="hud panel" id="speedo"><b id="speedN">0</b> km/h<small id="speedV">Auto</small></div>
 <div class="hud" id="toasts"></div>
-<div class="hud panel" id="hint">WASD moverse · Mouse cámara · Shift correr · Espacio saltar · E subir/bajar · M mapa · Esc menú</div>
+<div class="hud panel" id="hint">WASD moverse · Mouse cámara · Shift correr · Espacio saltar · E subir/bajar · 1 saludar · 2 bailar · M mapa · Esc menú</div>
 
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div class="tbtn" id="tJump">SALTAR</div>
   <div class="tbtn" id="tRun">CORRER</div>
   <div class="tbtn" id="tUse">E</div>
+  <div class="tbtn small" id="tWave">👋</div>
+  <div class="tbtn small" id="tDance">💃</div>
 </div>
 
 <div id="bigmap" class="hidden">
@@ -137,10 +149,11 @@
       <kbd>Shift</kbd><span>Correr</span>
       <kbd>Espacio</kbd><span>Saltar · freno de mano</span>
       <kbd>E</kbd><span>Subir o bajar de un vehículo</span>
+      <kbd>1 · 2</kbd><span>Saludar · bailar</span>
       <kbd>M</kbd><span>Mapa y viaje rápido</span>
       <kbd>Esc</kbd><span>Menú</span>
     </div>
-    <div class="note">Demo 0.1 · Las monedas de ROD GAME son del juego: no tienen valor real y todavía no se conectan con tus POD.<br>Proyecto ficticio de República Oriental Digital 🇺🇾 · <a href="../" style="color:#9fc7ee">Volver al portal</a></div>
+    <div class="note">Demo 0.2 · En línea: vas a ver a los ciudadanos que estén en tu mismo departamento. · Las monedas de ROD GAME son del juego: no tienen valor real y todavía no se conectan con tus POD.<br>Proyecto ficticio de República Oriental Digital 🇺🇾 · <a href="../" style="color:#9fc7ee">Volver al portal</a></div>
   </div>
 </div>
 
@@ -163,11 +176,15 @@
       <kbd>E</kbd><span>Subir o bajar</span>
       <kbd>M</kbd><span>Mapa</span>
     </div>
+    <div style="margin-top:18px;font-weight:800;color:var(--goldL);font-size:13px;letter-spacing:.06em;text-transform:uppercase">Ciudadanos en tu departamento</div>
+    <div id="playersList"></div>
+    <div class="note">Si alguien tiene un nombre ofensivo, tocá «Ocultar»: deja de verse solo para vos.</div>
     <div class="note">Próximas etapas: multijugador, misiones con premios en POD verificados por el servidor y más ciudades.</div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../map-data.js"></script>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=4"></script>
 </body>
 </html>
