@@ -160,6 +160,7 @@
                 <nav class="hidden md:flex flex-wrap items-center justify-end gap-x-0.5 lg:gap-x-1 text-[13px] lg:text-sm font-medium">
                     <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
                     <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
+                    <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Mundo</button>
                     <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
                     <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
                     <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
@@ -176,6 +177,7 @@
             <nav id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t border-rod-gold/20 flex flex-col space-y-1 text-sm font-medium">
                 <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
                 <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
+                <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🌎 Orientales en el Mundo</button>
                 <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
                 <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
                 <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
@@ -222,6 +224,10 @@
                             <button onclick="navigateTo('parlamento')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
                                 <svg class="w-5 h-5 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Votar en el Parlamento
+                            </button>
+                            <button onclick="navigateTo('mundo')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2 text-left">
+                                <span class="text-xl" aria-hidden="true">🌎</span>
+                                <span>¿Vivís fuera de Uruguay?<span id="hero-world-count" class="block text-xs font-normal text-rod-goldLight">Sumate desde cualquier país</span></span>
                             </button>
                         </div>
                     </div>
@@ -338,6 +344,16 @@
                             <select id="citizen-dept" required class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white focus:outline-none focus:border-rod-goldLight">
                                 <!-- Se llena dinámicamente con los 19 departamentos -->
                             </select>
+                        </div>
+
+                        <div>
+                            <label for="citizen-country" class="block text-sm font-semibold text-gray-200 mb-1.5">
+                                ¿Dónde vivís hoy? <span class="text-rod-goldLight">*</span>
+                            </label>
+                            <select id="citizen-country" required class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white focus:outline-none focus:border-rod-goldLight">
+                                <option value="UY">🇺🇾 Uruguay (vivo en Uruguay)</option>
+                            </select>
+                            <p class="text-xs text-gray-400 mt-1">Si vivís afuera, elegí tu país: aparecés en el <button type="button" onclick="navigateTo('mundo')" class="text-rod-goldLight underline">mapa mundial</button> y el departamento queda como tu lugar de origen.</p>
                         </div>
 
                         <div>
@@ -492,6 +508,15 @@
         <!-- ==========================================
              SECCIÓN 3: GOBIERNO Y 19 DEPARTAMENTOS
         =========================================== -->
+        <section id="sec-mundo" class="spa-section hidden space-y-6">
+            <div>
+                <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">Diáspora oriental</span>
+                <h2 class="text-3xl font-extrabold text-white mt-1">Orientales en el Mundo 🌎</h2>
+                <p class="text-gray-300 mt-1 max-w-3xl">Hay uruguayos en todos lados. Buscá el país donde vivís, mirá cuántos orientales hay ahí y sumate a la República desde donde estés.</p>
+            </div>
+            <div id="rod-mundo-root"></div>
+        </section>
+
         <section id="sec-gobierno" class="spa-section hidden space-y-10">
             <!-- Estructura de Poderes e Instituciones -->
             <div class="space-y-4">
@@ -809,6 +834,9 @@
     <script src="map-data.js"></script>
     <!-- Sistema POD: videos, billetera, tienda y panel administrativo -->
     <script src="pod.js"></script>
+    <!-- Orientales en el mundo: mapa mundial (Natural Earth, dominio público) -->
+    <script src="world-data.js"></script>
+    <script src="mundo.js"></script>
     <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
     <script src="rod2.js"></script>
 
@@ -843,10 +871,12 @@
         // Compartido con pod.js (sistema de billetera, videos y tienda)
         window.db = db;
         window.MY_CITIZEN_KEY = MY_CITIZEN_KEY;
+        window.rodCitizensList = () => citizens;
+        let padronHasCountry = true; // false si todavía no se ejecutó supabase-mundo.sql
         window.rodIdForNum = num => { const c = citizens.find(x => x.num === num); return c ? c.id : formatRodId(num); };
 
         function rowToCitizen(row) {
-            return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, created_at: row.created_at, pod: 100 };
+            return { id: formatRodId(row.num), num: row.num, alias: row.alias, dept: row.dept, party: row.party, country: row.country || null, created_at: row.created_at, pod: 100 };
         }
 
         function addCitizenRow(row) {
@@ -863,6 +893,7 @@
             renderCitizenDirectory();
             renderDepartmentsGrid();
             renderMiniDepartment(document.getElementById('citizen-dept').value || undefined);
+            if (window.RodMundo) RodMundo.render(citizens);
         }
 
         async function loadCitizens() {
@@ -873,10 +904,18 @@
             const all = [];
             const PAGE = 1000;
             for (let from = 0; ; from += PAGE) {
-                const { data, error } = await db.from('citizens')
-                    .select('num, alias, dept, party, created_at')
+                let { data, error } = await db.from('citizens')
+                    .select(padronHasCountry ? 'num, alias, dept, party, created_at, country' : 'num, alias, dept, party, created_at')
                     .order('num', { ascending: true })
                     .range(from, from + PAGE - 1);
+                if (error && padronHasCountry && /country/.test(error.message || '')) {
+                    // La columna de país todavía no existe en la base: seguir sin ella
+                    padronHasCountry = false;
+                    ({ data, error } = await db.from('citizens')
+                        .select('num, alias, dept, party, created_at')
+                        .order('num', { ascending: true })
+                        .range(from, from + PAGE - 1));
+                }
                 if (error) {
                     console.warn('Error al cargar el padrón:', error);
                     showToast('Sin conexión al padrón', 'No se pudo cargar el padrón público. Intentá recargar la página.', 'error');
@@ -985,6 +1024,7 @@
             window.scrollTo({ top: 0, behavior: fromHash ? 'auto' : 'smooth' });
             if (window.PodUI) PodUI.onSection(sectionId);
             if (window.Rod2) Rod2.onSection(sectionId);
+            if (window.RodMundo) RodMundo.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -1055,6 +1095,8 @@
 
             const dept = document.getElementById('citizen-dept').value;
             const party = document.getElementById('citizen-party').value;
+            const countrySel = document.getElementById('citizen-country');
+            const country = countrySel ? countrySel.value : 'UY';
 
             const form = document.getElementById('register-form');
             const submitBtn = form.querySelector('button[type="submit"], button:not([type])');
@@ -1066,7 +1108,14 @@
                 // Registro + billetera POD en el servidor (rod_register). Si el sistema
                 // POD todavía no está instalado, se usa el registro simple de antes.
                 let data = null, error = null, podWallet = null;
-                const reg = await db.rpc('rod_register', { p_alias: cleanAlias, p_dept: dept, p_party: party });
+                let reg = country && country !== 'UY'
+                    ? await db.rpc('rod_register_mundo', { p_alias: cleanAlias, p_dept: dept, p_party: party, p_country: country })
+                    : null;
+                if (reg && reg.error && (reg.error.code === 'PGRST202' || reg.error.code === '42883')) {
+                    console.warn('rod_register_mundo no está instalado (supabase-mundo.sql); se registra sin país.');
+                    reg = null;
+                }
+                if (!reg) reg = await db.rpc('rod_register', { p_alias: cleanAlias, p_dept: dept, p_party: party });
                 if (!reg.error) {
                     data = reg.data;
                     podWallet = reg.data;
@@ -1101,6 +1150,7 @@
                 renderCedula(newCitizen);
                 form.reset();
                 document.getElementById('citizen-dept').value = dept;
+                if (countrySel) countrySel.value = country;
                 renderCitizenViews();
                 renderMiniDepartment(dept);
                 showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${newCitizen.alias}. Tu número oficial ficticio es ${newCitizen.id}.`);
@@ -1143,7 +1193,9 @@
             }
             document.getElementById('card-id').textContent = citizen.id;
             document.getElementById('card-alias').textContent = citizen.alias;
-            document.getElementById('card-dept').textContent = `${citizen.dept} Digital`;
+            document.getElementById('card-dept').textContent = citizen.country && citizen.country !== 'UY' && window.RodMundo
+                ? `${citizen.dept} Digital · ${RodMundo.flag(citizen.country)} ${RodMundo.countryName(citizen.country)}`
+                : `${citizen.dept} Digital`;
             document.getElementById('card-party').textContent = citizen.party;
             const rank = citizens.indexOf(citizen) + 1;
             const fEl = document.getElementById('card-founder');
@@ -1446,7 +1498,7 @@
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+        const HASH_ALIASES = { mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
             actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
             partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
         function openSectionFromHash() {
