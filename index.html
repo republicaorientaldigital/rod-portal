@@ -161,6 +161,7 @@
                     <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
                     <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
                     <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Mundo</button>
+                    <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Cabildo</button>
                     <button onclick="navigateTo('juego')" data-tab="juego" class="nav-btn px-2.5 py-2 rounded-t-lg text-rod-goldLight font-bold transition hover:text-white">🎮 Juego</button>
                     <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
                     <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
@@ -179,6 +180,7 @@
                 <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
                 <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
                 <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🌎 Orientales en el Mundo</button>
+                <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🏛️ Cabildo · gobierno de tu localidad</button>
                 <button onclick="navigateTo('juego')" data-tab="juego" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-rod-goldLight font-bold hover:bg-rod-slate">🎮 ROD GAME · Jugar</button>
                 <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
                 <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
@@ -521,6 +523,15 @@
                 <p class="text-gray-300 mt-1 max-w-3xl">Hay uruguayos en todos lados. Buscá el país donde vivís, mirá cuántos orientales hay ahí y sumate a la República desde donde estés.</p>
             </div>
             <div id="rod-mundo-root"></div>
+        </section>
+
+        <section id="sec-cabildo" class="spa-section hidden space-y-6">
+            <div>
+                <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">Gobierno local · en república</span>
+                <h2 class="text-3xl font-extrabold text-white mt-1">Cabildo 🏛️ — gobierná tu localidad, entre todos</h2>
+                <p class="text-gray-300 mt-1 max-w-3xl">Elegí tu pueblo, ciudad o municipio entre las 629 localidades de Uruguay. Los vecinos proponen obras, las apoyan y el domingo a las 21:00 el Cabildo aprueba las que tienen apoyo. Acá nadie es dueño del poder: el vocero se sortea y rota, y nadie vota en contra de nadie.</p>
+            </div>
+            <div id="rod-cabildo-root" class="space-y-6"></div>
         </section>
 
         <section id="sec-juego" class="spa-section hidden space-y-6">
@@ -884,6 +895,8 @@
     <!-- Orientales en el mundo: mapa mundial (Natural Earth, dominio público) -->
     <script src="world-data.js"></script>
     <script src="mundo.js"></script>
+    <script src="localidades-data.js"></script>
+    <script src="cabildo.js"></script>
     <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
     <script src="rod2.js"></script>
 
@@ -1072,6 +1085,7 @@
             if (window.PodUI) PodUI.onSection(sectionId);
             if (window.Rod2) Rod2.onSection(sectionId);
             if (window.RodMundo) RodMundo.onSection(sectionId);
+            if (window.RodCabildo) RodCabildo.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -1545,7 +1559,7 @@
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { game: 'juego', jugar: 'juego', rodgame: 'juego', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+        const HASH_ALIASES = { localidad: 'cabildo', pueblo: 'cabildo', municipio: 'cabildo', obras: 'cabildo', game: 'juego', jugar: 'juego', rodgame: 'juego', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
             actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
             partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
         function openSectionFromHash() {

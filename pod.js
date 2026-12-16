@@ -547,7 +547,7 @@
     }
 
     // ---------- Billetera y movimientos ----------
-    const MOVE_LABEL = { bienvenida: 'Bienvenida', video: 'Video', comentario: 'Comentario', desafio: 'Desafío', canje: 'Canje', reembolso: 'Reembolso', ajuste: 'Ajuste' };
+    const MOVE_LABEL = { bienvenida: 'Bienvenida', video: 'Video', comentario: 'Comentario', desafio: 'Desafío', canje: 'Canje', reembolso: 'Reembolso', ajuste: 'Ajuste', aporte: 'Aporte vecinal' };
     const REDEEM_LABEL = { pendiente: 'Pendiente de entrega', entregado: 'Entregado', cancelado: 'Cancelado (reembolsado)' };
 
     function renderRanking() {
