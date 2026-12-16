@@ -370,6 +370,8 @@ function snapshot(ch, override, w = 260, h = 364, at = null) {
 
 const api = {
     supported, ready: false, load, mount, snapshot, quality,
+    // avatar suelto para otras escenas (ROD GAME): { root, play(clip, asBase), update(dt, t), current }
+    async createAvatar(ch, override) { await load(); const av = new Avatar(); av.apply(ch, override); return av; },
     setQuality(q) { try { localStorage.setItem(QKEY, q); } catch (e) { } },
     setResolver(fn) { resolver = fn; snapCache.clear(); }
 };

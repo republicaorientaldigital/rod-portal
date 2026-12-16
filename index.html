@@ -161,6 +161,7 @@
                     <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
                     <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
                     <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Mundo</button>
+                    <button onclick="navigateTo('juego')" data-tab="juego" class="nav-btn px-2.5 py-2 rounded-t-lg text-rod-goldLight font-bold transition hover:text-white">🎮 Juego</button>
                     <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
                     <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
                     <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
@@ -178,6 +179,7 @@
                 <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
                 <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
                 <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🌎 Orientales en el Mundo</button>
+                <button onclick="navigateTo('juego')" data-tab="juego" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-rod-goldLight font-bold hover:bg-rod-slate">🎮 ROD GAME · Jugar</button>
                 <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
                 <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
                 <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
@@ -229,6 +231,10 @@
                                 <span class="text-xl" aria-hidden="true">🌎</span>
                                 <span>¿Vivís fuera de Uruguay?<span id="hero-world-count" class="block text-xs font-normal text-rod-goldLight">Sumate desde cualquier país</span></span>
                             </button>
+                            <a href="juego/" class="bg-gradient-to-b from-rod-goldLight to-rod-gold text-rod-navy font-extrabold px-6 py-3.5 rounded-xl transition hover:brightness-110 flex items-center gap-2 text-left shadow-lg">
+                                <span class="text-xl" aria-hidden="true">🎮</span>
+                                <span>JUGAR ROD GAME<span class="block text-xs font-semibold opacity-80">Recorré los 19 departamentos en 3D</span></span>
+                            </a>
                         </div>
                     </div>
 
@@ -515,6 +521,47 @@
                 <p class="text-gray-300 mt-1 max-w-3xl">Hay uruguayos en todos lados. Buscá el país donde vivís, mirá cuántos orientales hay ahí y sumate a la República desde donde estés.</p>
             </div>
             <div id="rod-mundo-root"></div>
+        </section>
+
+        <section id="sec-juego" class="spa-section hidden space-y-6">
+            <div class="relative overflow-hidden rounded-3xl border border-rod-gold/40 bg-gradient-to-br from-rod-blue via-rod-navy to-black p-6 sm:p-10 shadow-2xl">
+                <div class="absolute -right-10 -top-10 text-[180px] opacity-10 select-none" aria-hidden="true">☀️</div>
+                <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">Demo 0.1 · gratis en el navegador</span>
+                <h2 class="text-4xl sm:text-6xl font-black text-white mt-2 leading-none">ROD <span class="text-rod-goldLight">GAME</span></h2>
+                <p class="text-gray-200 mt-3 max-w-2xl text-lg">Un mundo abierto en 3D con los <b>19 departamentos</b>: caminá con tu personaje, subite a un auto, una moto o al ómnibus, seguí las rutas de capital en capital y buscá los <b>mates dorados</b> escondidos.</p>
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <a href="juego/" class="bg-gradient-to-b from-rod-goldLight to-rod-gold text-rod-navy font-black text-lg px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition">▶ JUGAR ROD GAME</a>
+                    <button onclick="navigateTo('personaje')" class="bg-white/10 border border-white/20 text-white font-semibold px-6 py-4 rounded-xl hover:bg-white/15 transition">👕 Vestir a mi personaje</button>
+                </div>
+                <p class="text-xs text-gray-400 mt-4">Tu personaje aparece en el juego con la ropa gratis que elegiste en <i>Mi personaje</i>. Funciona en computadora y celular (mejor en horizontal).</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-rod-navy/80 border border-rod-gold/25 rounded-2xl p-5">
+                    <h3 class="font-bold text-rod-goldLight mb-2">🗺️ Todo Uruguay</h3>
+                    <p class="text-sm text-gray-300">Los 19 departamentos con su capital, cartel de bienvenida y rutas. Lugares para descubrir: el faro de Colonia, las termas de Salto, las sierras de Minas, la chimenea de Fray Bentos, el estadio de Montevideo y las playas del este.</p>
+                </div>
+                <div class="bg-rod-navy/80 border border-rod-gold/25 rounded-2xl p-5">
+                    <h3 class="font-bold text-rod-goldLight mb-2">🚗 Autos, motos y ómnibus</h3>
+                    <p class="text-sm text-gray-300">Hay un auto en cada capital, motos y el ROD BUS. Con <b>E</b> te subís y te bajás. Viaje rápido desde el mapa (<b>M</b>) a las ciudades que ya visitaste.</p>
+                </div>
+                <div class="bg-rod-navy/80 border border-rod-gold/25 rounded-2xl p-5">
+                    <h3 class="font-bold text-rod-goldLight mb-2">🏆 Misiones</h3>
+                    <p class="text-sm text-gray-300">Explorador, Conductor, Turista, Agua caliente, Descubridor, Coleccionista y Gran viajero. Las monedas del juego no tienen valor real y por ahora no se conectan con tus POD.</p>
+                </div>
+            </div>
+            <div class="bg-rod-navy/60 border border-white/10 rounded-2xl p-5">
+                <h3 class="font-bold text-white mb-3">Hoja de ruta</h3>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
+                    <li class="bg-white/5 rounded-lg px-3 py-2">✅ Personaje, cámara y controles</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2">✅ Mapa con los 19 departamentos</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2">✅ Versión web (PC y celular)</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2">✅ Auto, moto y ómnibus</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2">✅ Misiones y monedas del juego</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2 text-gray-400">⏳ Multijugador: ver a otros ciudadanos</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2 text-gray-400">⏳ Premios en POD verificados por el servidor</li>
+                    <li class="bg-white/5 rounded-lg px-3 py-2 text-gray-400">⏳ Más ciudades, barrios y eventos</li>
+                </ol>
+            </div>
         </section>
 
         <section id="sec-gobierno" class="spa-section hidden space-y-10">
@@ -1498,7 +1545,7 @@
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+        const HASH_ALIASES = { game: 'juego', jugar: 'juego', rodgame: 'juego', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
             actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
             partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
         function openSectionFromHash() {

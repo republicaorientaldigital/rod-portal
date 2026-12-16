@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ROD GAME · República Oriental Digital</title>
+<meta name="theme-color" content="#0F2342">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+  :root { --navy:#0F2342; --navy2:#0A1628; --gold:#D4AF37; --goldL:#F3C64F; --cel:#6CB4EE; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--navy2); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; overscroll-behavior:none; }
+  #game { position:fixed; inset:0; }
+  #game canvas { display:block; width:100%; height:100%; }
+  .hud { position:fixed; pointer-events:none; z-index:5; }
+  .panel { background:rgba(10,22,40,.72); border:1px solid rgba(212,175,55,.35); border-radius:14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #topleft { top:calc(10px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  #coins { padding:7px 12px; font-weight:800; font-size:15px; color:var(--goldL); }
+  .coin { display:inline-block; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#FFE9A3,#D4AF37 60%,#8a6d1c); box-shadow:0 0 0 1.5px #8a6d1c inset; vertical-align:-2px; margin-right:6px; }
+  #coins small { display:block; font-weight:500; font-size:10px; color:#9fb3cc; letter-spacing:.02em; }
+  #where { padding:6px 11px; font-size:13px; font-weight:700; }
+  #where span { color:var(--cel); }
+  #missions { padding:9px 11px; width:248px; font-size:12.5px; pointer-events:auto; }
+  #missions h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--goldL); display:flex; justify-content:space-between; cursor:pointer; }
+  #missions ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+  #missions li { display:flex; gap:7px; align-items:flex-start; line-height:1.25; }
+  #missions li b { font-weight:700; }
+  #missions li .pr { color:#9fb3cc; font-size:11px; }
+  #missions li.done { opacity:.55; }
+  #missions li.done b { text-decoration: line-through; }
+  #missions li .rw { margin-left:auto; color:var(--goldL); font-weight:700; white-space:nowrap; font-size:11.5px; }
+  #missions.closed ul { display:none; }
+  #minimap { top:calc(10px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); padding:6px; pointer-events:auto; cursor:pointer; }
+  #minimap canvas { display:block; width:150px; height:166px; }
+  #minimap div { font-size:10px; text-align:center; color:#9fb3cc; margin-top:2px; }
+  #banner { top:18%; left:50%; transform:translate(-50%,-10px); text-align:center; opacity:0; transition: opacity .5s, transform .5s; }
+  #banner.show { opacity:1; transform:translate(-50%,0); }
+  #banner .t1 { font-size:13px; letter-spacing:.3em; text-transform:uppercase; color:var(--goldL); text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #banner .t2 { font-size:clamp(30px,6vw,58px); font-weight:900; letter-spacing:.02em; text-shadow:0 3px 0 var(--navy), 0 6px 18px rgba(0,0,0,.55); }
+  #banner .t3 { font-size:14px; color:#e8eef7; text-shadow:0 2px 6px rgba(0,0,0,.7); }
+  #prompt { bottom:calc(120px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); padding:8px 14px; font-weight:700; font-size:14px; display:none; }
+  #prompt kbd { background:var(--gold); color:var(--navy2); border-radius:6px; padding:1px 7px; margin-right:6px; font-family:inherit; }
+  #speedo { bottom:calc(16px + env(safe-area-inset-bottom)); right:calc(16px + env(safe-area-inset-right)); padding:8px 14px; text-align:right; display:none; }
+  #speedo b { font-size:30px; font-weight:900; color:var(--goldL); }
+  #speedo small { display:block; font-size:11px; color:#9fb3cc; }
+  #toasts { top:calc(70px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .toast { padding:9px 16px; font-weight:700; font-size:14px; animation: tin .35s ease-out; }
+  .toast.gold { border-color:var(--gold); color:var(--goldL); }
+  @keyframes tin { from { opacity:0; transform:translateY(-8px) scale(.96); } to { opacity:1; transform:none; } }
+  #menuBtn { top:calc(190px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); pointer-events:auto; width:42px; height:42px; display:grid; place-items:center; font-size:20px; cursor:pointer; }
+  #hint { bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); font-size:12px; color:#cfdcec; padding:6px 12px; text-align:center; }
+  /* pantallas */
+  .screen { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:18px; background: radial-gradient(ellipse at top, rgba(15,35,66,.92), rgba(5,11,22,.96)); }
+  .screen.hidden { display:none; }
+  .card { max-width:560px; width:100%; text-align:center; }
+  .logo { font-size:clamp(44px,9vw,78px); font-weight:900; letter-spacing:.02em; line-height:1; background: linear-gradient(180deg,#FFE9A3,#D4AF37 60%,#AA8722); -webkit-background-clip:text; background-clip:text; color:transparent; filter: drop-shadow(0 4px 0 #0A1628); }
+  .sub { color:#cfdcec; margin:8px 0 18px; font-size:15px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; padding:13px 22px; font-size:16px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .btn.gold { background: linear-gradient(180deg,#F3C64F,#D4AF37); color:var(--navy2); box-shadow: 0 4px 0 #8a6d1c; }
+  .btn.gold:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a6d1c; }
+  .btn.ghost { background: rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.18); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .ctrls { display:grid; grid-template-columns: auto 1fr; gap:5px 14px; text-align:left; font-size:13.5px; margin:16px auto 0; max-width:380px; color:#dce6f2; }
+  .ctrls kbd { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:6px; padding:1px 7px; font-family:inherit; font-weight:700; white-space:nowrap; }
+  .note { font-size:11.5px; color:#8ea3bd; margin-top:16px; line-height:1.45; }
+  #loadbar { height:6px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; margin:14px auto 0; max-width:300px; }
+  #loadbar i { display:block; height:100%; width:0; background:var(--gold); transition: width .3s; }
+  #nameIn { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:10px 12px; font-size:15px; width:220px; text-align:center; font-family:inherit; }
+  /* mapa grande */
+  #bigmap { position:fixed; inset:0; z-index:15; background:rgba(5,11,22,.82); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+  #bigmap.hidden { display:none; }
+  #bigmap canvas { max-width:94vw; max-height:80vh; cursor:pointer; border-radius:14px; }
+  #bigmap p { margin:0; font-size:13px; color:#cfdcec; text-align:center; padding:0 10px; }
+  /* táctil */
+  #touch { position:fixed; inset:0; z-index:4; display:none; }
+  body.touch #touch { display:block; }
+  body.touch #hint { display:none; }
+  #stick { position:absolute; left:calc(22px + env(safe-area-inset-left)); bottom:calc(22px + env(safe-area-inset-bottom)); width:132px; height:132px; border-radius:50%; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.22); }
+  #knob { position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; background:rgba(243,198,79,.85); box-shadow:0 2px 10px rgba(0,0,0,.4); }
+  .tbtn { position:absolute; width:64px; height:64px; border-radius:50%; background:rgba(10,22,40,.7); border:2px solid rgba(212,175,55,.6); color:#fff; font-weight:800; font-size:13px; display:grid; place-items:center; text-align:center; line-height:1.05; }
+  .tbtn.on { background:rgba(212,175,55,.85); color:var(--navy2); }
+  #tJump { right:calc(22px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:76px; height:76px; }
+  #tRun { right:calc(110px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); }
+  #tUse { right:calc(36px + env(safe-area-inset-right)); bottom:calc(118px + env(safe-area-inset-bottom)); }
+  body.touch #speedo { bottom:auto; top:calc(240px + env(safe-area-inset-top)); }
+  body.touch #prompt { bottom:calc(170px + env(safe-area-inset-bottom)); }
+  @media (max-width: 720px), (max-height: 480px) {
+    #missions { width:200px; font-size:11.5px; }
+    #minimap canvas { width:110px; height:122px; }
+    #menuBtn { top:calc(150px + env(safe-area-inset-top)); }
+  }
+  @media (max-height: 480px) { #missions:not(.closed) ul { max-height:34vh; overflow:auto; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div class="hud" id="topleft">
+  <div class="panel" id="coins"><i class="coin"></i><span id="coinN">0</span> monedas ROD<small>del juego · sin valor real</small></div>
+  <div class="panel" id="where">📍 <span id="whereT">Uruguay</span></div>
+  <div class="panel" id="missions"><h4 id="missionsH"><span>Misiones</span><span id="missionsC">0/0</span></h4><ul id="missionList"></ul></div>
+</div>
+<div class="hud panel" id="minimap" title="Abrir mapa (M)"><canvas id="miniC" width="300" height="332"></canvas><div>M · mapa</div></div>
+<div class="hud panel" id="menuBtn" title="Menú (Esc)">☰</div>
+<div class="hud" id="banner"><div class="t1">Bienvenido a</div><div class="t2" id="bannerT">MONTEVIDEO</div><div class="t3" id="bannerS"></div></div>
+<div class="hud panel" id="prompt"></div>
+<div class="hud panel" id="speedo"><b id="speedN">0</b> km/h<small id="speedV">Auto</small></div>
+<div class="hud" id="toasts"></div>
+<div class="hud panel" id="hint">WASD moverse · Mouse cámara · Shift correr · Espacio saltar · E subir/bajar · M mapa · Esc menú</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tbtn" id="tJump">SALTAR</div>
+  <div class="tbtn" id="tRun">CORRER</div>
+  <div class="tbtn" id="tUse">E</div>
+</div>
+
+<div id="bigmap" class="hidden">
+  <canvas id="bigC" width="900" height="996"></canvas>
+  <p>Tocá una ciudad que ya visitaste para viajar ahí · <b>M</b> o tocá afuera para cerrar</p>
+</div>
+
+<div class="screen" id="start">
+  <div class="card">
+    <div class="logo">ROD GAME</div>
+    <div class="sub">Recorré la República Oriental Digital: los 19 departamentos, rutas, autos, motos y ómnibus.</div>
+    <div><input id="nameIn" maxlength="20" placeholder="Tu nombre de ciudadano"></div>
+    <div id="loadbar"><i id="loadI"></i></div>
+    <div class="row"><button class="btn gold" id="playBtn" disabled>Cargando…</button></div>
+    <div class="ctrls" id="ctrlsDesk">
+      <kbd>W A S D</kbd><span>Caminar / manejar</span>
+      <kbd>Mouse</kbd><span>Mover la cámara (clic para fijarla)</span>
+      <kbd>Shift</kbd><span>Correr</span>
+      <kbd>Espacio</kbd><span>Saltar · freno de mano</span>
+      <kbd>E</kbd><span>Subir o bajar de un vehículo</span>
+      <kbd>M</kbd><span>Mapa y viaje rápido</span>
+      <kbd>Esc</kbd><span>Menú</span>
+    </div>
+    <div class="note">Demo 0.1 · Las monedas de ROD GAME son del juego: no tienen valor real y todavía no se conectan con tus POD.<br>Proyecto ficticio de República Oriental Digital 🇺🇾 · <a href="../" style="color:#9fc7ee">Volver al portal</a></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="pause">
+  <div class="card">
+    <div class="logo" style="font-size:44px">PAUSA</div>
+    <div class="row"><button class="btn gold" id="resumeBtn">▶ Seguir jugando</button></div>
+    <div class="row">
+      <button class="btn ghost" id="qualBtn">Calidad: alta</button>
+      <button class="btn ghost" id="spawnBtn">📍 Volver a Montevideo</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="resetBtn">🗑 Reiniciar progreso</button>
+      <a class="btn ghost" href="../" style="text-decoration:none">🏛 Volver al portal</a>
+    </div>
+    <div class="ctrls">
+      <kbd>W A S D</kbd><span>Caminar / manejar</span>
+      <kbd>Shift</kbd><span>Correr</span>
+      <kbd>Espacio</kbd><span>Saltar · freno de mano</span>
+      <kbd>E</kbd><span>Subir o bajar</span>
+      <kbd>M</kbd><span>Mapa</span>
+    </div>
+    <div class="note">Próximas etapas: multijugador, misiones con premios en POD verificados por el servidor y más ciudades.</div>
+  </div>
+</div>
+
+<script src="../map-data.js"></script>
+<script type="module" src="game.js?v=2"></script>
+</body>
+</html>
