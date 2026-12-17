@@ -83,7 +83,9 @@
         coalicion_repetida: 'Ya existe una coalición con ese nombre.',
         coalicion_no_encontrada: 'Esa coalición ya no existe.',
         no_sos_de_la_coalicion: 'Tu partido no es parte de esa coalición.',
-        sin_invitacion: 'Esa invitación ya no está vigente.'
+        sin_invitacion: 'Esa invitación ya no está vigente.',
+        no_es_afiliado: 'El vicepresidente tiene que estar afiliado a tu partido.',
+        vice_es_presidente: 'El vicepresidente no puede ser la misma persona que el presidente.'
     };
     const errCode = e => String((e && (e.message || e.details)) || '').split(':')[0].trim();
     const isMissing = e => !!e && (e.code === 'PGRST202' || e.code === '42883' || /Could not find the function/i.test(e.message || ''));
@@ -1011,8 +1013,9 @@
                     </div>
                     <span class="text-[11px] px-2 py-1 rounded-lg border whitespace-nowrap ${st[1]}">${st[0]}</span>
                 </div>
-                ${p.president || p.coalition ? `<div class="flex flex-wrap gap-2 text-xs">
+                ${p.president || p.vice || p.coalition ? `<div class="flex flex-wrap gap-2 text-xs">
                     ${p.president ? `<span class="bg-rod-gold/15 border border-rod-gold/40 text-rod-goldLight rounded-full px-2.5 py-1">👑 Presidente: <strong class="font-mono">${esc(p.president)}</strong></span>` : ''}
+                    ${p.vice ? `<span class="bg-white/10 border border-white/20 text-gray-200 rounded-full px-2.5 py-1">🎖️ Vice: <strong class="font-mono">${esc(p.vice)}</strong></span>` : ''}
                     ${p.coalition ? `<span class="rounded-full px-2.5 py-1 border" style="border-color:${esc(p.coalition.color)};background:${esc(p.coalition.color)}22">🤝 ${esc(p.coalition.name)}</span>` : ''}</div>` : ''}
                 <p class="text-sm text-gray-300">${esc(p.description)}</p>
                 <details class="text-sm text-gray-300"><summary class="cursor-pointer text-rod-goldLight text-xs font-bold">Programa y autoridades</summary>
@@ -1029,13 +1032,14 @@
                     ${supportable && p.my_role && !p.mine ? `<span class="text-xs text-emerald-300 self-center">✓ Apoyás como ${esc(p.my_role)}</span><button type="button" data-punsup="${p.id}" class="text-xs px-3 py-1.5 rounded-lg border border-red-400/30 text-red-200">Retirar apoyo</button>` : ''}
                     ${p.mine && ['reuniendo', 'correccion'].includes(p.status) ? `<button type="button" data-pedit="${p.id}" class="text-xs px-3 py-1.5 rounded-lg ${btnDark}">${p.status === 'correccion' ? 'Corregir y reenviar' : 'Editar solicitud'}</button>` : ''}
                     ${p.status === 'aprobado' && state.token ? (myParty && myParty.party === p.name ? `<span class="text-xs text-emerald-300 self-center">✓ Estás afiliado</span><button type="button" data-paff="" class="text-xs px-3 py-1.5 rounded-lg border border-rod-gold/30 text-gray-200">Desafiliarme</button>` : `<button type="button" data-paff="${p.id}" class="text-xs px-3 py-1.5 rounded-lg ${btnGold}">Afiliarme</button>`) : ''}
-                    ${admin ? `<span class="w-full"></span>${['aprobado', 'correccion', 'rechazado'].map(d => `<button type="button" data-preview-admin="${p.id}" data-decision="${d}" class="text-xs px-3 py-1.5 rounded-lg ${d === 'aprobado' ? 'bg-emerald-600/80 text-white' : d === 'rechazado' ? 'bg-red-700/70 text-white' : 'bg-orange-600/70 text-white'}">🔐 ${d === 'aprobado' ? 'Aprobar' : d === 'rechazado' ? 'Rechazar' : 'Pedir corrección'}</button>`).join('')}` : ''}
+                    ${admin ? `<span class="w-full"></span><button type="button" data-padmedit="${p.id}" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700/80 text-white">🔐 Editar · presidente y vice</button>${['aprobado', 'correccion', 'rechazado'].filter(d => d !== p.status).map(d => `<button type="button" data-preview-admin="${p.id}" data-decision="${d}" class="text-xs px-3 py-1.5 rounded-lg ${d === 'aprobado' ? 'bg-emerald-600/80 text-white' : d === 'rechazado' ? 'bg-red-700/70 text-white' : 'bg-orange-600/70 text-white'}">🔐 ${d === 'aprobado' ? 'Aprobar' : d === 'rechazado' ? 'Rechazar' : 'Pedir corrección'}</button>`).join('')}` : ''}
                 </div>
             </div>`;
         };
 
         root.innerHTML = `
             ${lock}
+            ${adminPartyBoxHTML()}
             ${presidentPanelHTML(approved)}
             ${approved.length ? `<div class="space-y-3"><h3 class="font-serif text-xl font-bold text-white">Directorio de partidos</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${approved.map(card).join('')}</div></div>` : ''}
             ${inProgress.length ? `<div class="space-y-3"><h3 class="font-serif text-xl font-bold text-white">Solicitudes en curso</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${inProgress.map(card).join('')}</div></div>` : ''}
@@ -1049,6 +1053,27 @@
         root.querySelectorAll('[data-paff]').forEach(b => b.addEventListener('click', () => partyAction('rod_party_affiliate', { p_party: b.dataset.paff ? Number(b.dataset.paff) : null }, b.dataset.paff ? 'Afiliación registrada.' : 'Ahora sos independiente.', true)));
         root.querySelectorAll('[data-preview-admin]').forEach(b => b.addEventListener('click', () => adminPartyDecision(Number(b.dataset.previewAdmin), b.dataset.decision)));
         bindPresidentPanel(root);
+        bindAdminPartyBox(root);
+        root.querySelectorAll('[data-padmedit]').forEach(b => b.addEventListener('click', () => adminPartyForm(list.find(p => p.id === Number(b.dataset.padmedit)))));
+    }
+
+    // Caja de administración dentro de Parlamento: partidos y coaliciones a mano
+    function adminPartyBoxHTML() {
+        if (!isAdmin()) return '';
+        const coals = state.gov ? state.gov.coalitions : [];
+        return `<div class="card-glass rounded-2xl p-5 space-y-3 border-2 border-emerald-400/50">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><div class="text-xs uppercase tracking-widest text-emerald-300 font-bold">🔐 Administración de partidos</div>
+                <p class="text-xs text-gray-400">En cada partido tenés «Editar · presidente y vice». Acá creás partidos y coaliciones.</p></div>
+                <div class="flex flex-wrap gap-2"><button type="button" id="rod-adm-box-party" class="text-xs px-3 py-2 rounded-lg ${btnGold}">+ Nuevo partido</button><button type="button" id="rod-adm-box-coal" class="text-xs px-3 py-2 rounded-lg ${btnDark}">+ Nueva coalición</button></div>
+            </div>
+            ${coals.length ? `<div class="flex flex-wrap gap-2">${coals.map(c => `<button type="button" data-admcoal="${c.id}" class="text-xs rounded-lg px-3 py-1.5 border text-white" style="border-color:${esc(c.color)};background:${esc(c.color)}22">🤝 ${esc(c.name)} · ${c.members.map(m => esc(m.acronym)).join(' + ')} · editar</button>`).join('')}</div>` : '<p class="text-xs text-gray-400">No hay coaliciones todavía.</p>'}
+        </div>`;
+    }
+    function bindAdminPartyBox(root) {
+        const a = $('rod-adm-box-party'); if (a) a.addEventListener('click', () => adminPartyForm(null));
+        const c = $('rod-adm-box-coal'); if (c) c.addEventListener('click', () => adminCoalitionForm(null));
+        root.querySelectorAll('[data-admcoal]').forEach(b => b.addEventListener('click', () => adminCoalitionForm(state.gov.coalitions.find(x => x.id === Number(b.dataset.admcoal)))));
     }
 
     // ---------- Gobierno, presidentes y coaliciones ----------
@@ -1104,6 +1129,14 @@
         return `<div class="card-glass rounded-2xl p-5 sm:p-6 space-y-4" id="rod-pres-panel" style="border-left:6px solid ${esc(mine.color)}">
             <div><div class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">👑 Panel del presidente</div>
                 <h3 class="text-xl font-bold text-white">${esc(mine.logo)} ${esc(mine.name)}</h3></div>
+            <div class="rounded-xl bg-rod-navy/60 border border-white/10 p-4 space-y-2">
+                <div class="font-bold text-white">🎖️ Vicepresidente del partido</div>
+                <p class="text-xs text-gray-400">Elegilo entre los afiliados de tu partido. Hoy: <strong class="text-white font-mono">${esc(mine.vice || 'sin vice')}</strong></p>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <select id="rod-vice-sel" class="${inputCls} sm:max-w-xs"><option value="">— Sin vicepresidente —</option>${state.citizens.filter(c => c.party === mine.name && c.alias !== mine.president).map(c => `<option value="${esc(c.alias)}" ${c.alias === mine.vice ? 'selected' : ''}>${esc(c.alias)}</option>`).join('')}</select>
+                    <button type="button" id="rod-vice-save" class="text-xs px-3 py-2 rounded-lg ${btnGold}">Guardar vice</button>
+                </div>
+            </div>
             ${invites.map(c => `<div class="rounded-xl bg-amber-500/10 border border-amber-400/40 p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span class="text-amber-100">📩 Te invitan a la coalición <strong>${esc(c.name)}</strong> (${c.members.map(m => esc(m.acronym)).join(', ')})</span>
                 <span class="flex gap-2"><button type="button" data-cresp="${c.id}" data-ok="1" class="text-xs px-3 py-1.5 rounded-lg ${btnGold}">Aceptar</button><button type="button" data-cresp="${c.id}" data-ok="0" class="text-xs px-3 py-1.5 rounded-lg border border-red-400/40 text-red-200">Rechazar</button></span></div>`).join('')}
@@ -1132,6 +1165,8 @@
         root.querySelectorAll('[data-cresp]').forEach(b => b.addEventListener('click', () => act('rod_coalition_respond', { p_coalition: Number(b.dataset.cresp), p_accept: b.dataset.ok === '1' }, b.dataset.ok === '1' ? '¡Tu partido se sumó a la coalición!' : 'Invitación rechazada.')));
         root.querySelectorAll('[data-cleave]').forEach(b => b.addEventListener('click', () => { if (confirm('¿Sacar a tu partido de la coalición?')) act('rod_coalition_leave', { p_coalition: Number(b.dataset.cleave) }, 'Tu partido salió de la coalición.'); }));
         root.querySelectorAll('[data-cinv]').forEach(b => b.addEventListener('click', () => act('rod_coalition_invite', { p_coalition: Number(b.dataset.cinv), p_party: Number($('rod-cinv').value) }, 'Invitación enviada.')));
+        const vs = $('rod-vice-save');
+        if (vs) vs.addEventListener('click', () => act('rod_party_set_vice', { p_alias: $('rod-vice-sel').value }, 'Vicepresidente actualizado.'));
         const f = $('rod-coal-form');
         if (f) f.addEventListener('submit', e => {
             e.preventDefault();
@@ -1153,7 +1188,8 @@
                 <label class="text-xs text-gray-300">Logo (emoji)<input name="logo" maxlength="8" value="${esc(p.logo || '🏛️')}" class="${inputCls}"></label>
                 <label class="text-xs text-gray-300">Color<input name="color" type="color" value="${esc(p.color)}" class="w-full h-10 rounded-lg bg-rod-navy border border-rod-gold/40"></label>
                 <label class="text-xs text-gray-300">Estado<select name="status" class="${inputCls}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
-                <label class="text-xs text-gray-300 col-span-2">👑 Presidente del partido (apodo del ciudadano; vacío = sin presidente)<input name="president" list="rod-adm-aliases" value="${esc(p.president || '')}" class="${inputCls} font-mono uppercase"></label>
+                <label class="text-xs text-gray-300">👑 Presidente (apodo; vacío = ninguno)<input name="president" list="rod-adm-aliases" value="${esc(p.president || '')}" class="${inputCls} font-mono uppercase"></label>
+                <label class="text-xs text-gray-300">🎖️ Vicepresidente (apodo; vacío = ninguno)<input name="vice" list="rod-adm-aliases" value="${esc(p.vice || '')}" class="${inputCls} font-mono uppercase"></label>
                 <label class="text-xs text-gray-300 col-span-2">Ideología o enfoque<input name="ideology" required minlength="3" maxlength="80" value="${esc(p.ideology || '')}" class="${inputCls}"></label>
             </div>
             ${aliasList('rod-adm-aliases')}
@@ -1168,8 +1204,11 @@
             e.preventDefault();
             const v = n => f.elements[n].value;
             const ok = await adminRpc('rod_admin_party_save', { p_id: isNew ? null : p.id, p_name: v('pname'), p_acronym: v('acronym').toUpperCase(), p_color: v('color'), p_logo: v('logo'),
-                p_ideology: v('ideology'), p_description: v('description'), p_program: v('program'), p_authorities: v('authorities'), p_status: v('status'), p_president: v('president') }, isNew ? 'Partido creado.' : 'Partido actualizado.');
-            if (ok !== null) { closeModal(); await adminPartiesChanged(); }
+                p_ideology: v('ideology'), p_description: v('description'), p_program: v('program'), p_authorities: v('authorities'), p_status: v('status'), p_president: v('president') });
+            if (ok === null) return;
+            const pid = isNew ? Number(ok) : p.id;
+            const ok2 = await adminRpc('rod_admin_party_leaders', { p_id: pid, p_president: v('president'), p_vice: v('vice') }, isNew ? 'Partido creado.' : 'Partido actualizado.');
+            if (ok2 !== null) { closeModal(); await adminPartiesChanged(); }
         });
         const del = $('rod-adm-party-del');
         if (del) del.addEventListener('click', async () => {
@@ -1597,7 +1636,7 @@
                         <div class="text-sm"><span class="text-xl">${esc(p.logo)}</span> <strong class="text-white">${esc(p.name)}</strong> <span class="font-mono text-xs text-gray-400">${esc(p.acronym)}</span></div>
                         <span class="text-[11px] px-2 py-1 rounded-lg border ${(STATUS[p.status] || STATUS.reuniendo)[1]}">${(STATUS[p.status] || STATUS.reuniendo)[0]}</span>
                     </div>
-                    <div class="text-xs text-gray-300">👑 Presidente: <strong class="font-mono text-rod-goldLight">${esc(p.president || 'sin asignar')}</strong> · ${fmt(p.members)} afiliados · Creador: <span class="font-mono">${esc(p.creator || 'administración')}</span> · Fundadores: ${(p.founders || []).length}/3 · Adherentes: ${p.adherents}/10</div>
+                    <div class="text-xs text-gray-300">👑 Presidente: <strong class="font-mono text-rod-goldLight">${esc(p.president || 'sin asignar')}</strong> · 🎖️ Vice: <strong class="font-mono">${esc(p.vice || '—')}</strong> · ${fmt(p.members)} afiliados · Creador: <span class="font-mono">${esc(p.creator || 'administración')}</span> · Fundadores: ${(p.founders || []).length}/3 · Adherentes: ${p.adherents}/10</div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-pedadm="${p.id}" class="text-xs px-3 py-1.5 rounded-lg ${btnDark}">✏️ Editar todo / presidente</button>
                         ${p.status !== 'rechazado' ? ['aprobado', 'correccion', 'rechazado'].filter(x => x !== p.status).map(x => `<button type="button" data-pdec="${p.id}" data-d="${x}" class="text-xs px-3 py-1.5 rounded-lg ${x === 'aprobado' ? 'bg-emerald-600/80' : x === 'rechazado' ? 'bg-red-700/70' : 'bg-orange-600/70'} text-white">${x === 'aprobado' ? 'Aprobar' : x === 'rechazado' ? 'Rechazar' : 'Pedir corrección'}</button>`).join('') : ''}

@@ -8,13 +8,15 @@
 --    partidos, nombrar al presidente de cada partido y los cargos del
 --    gobierno (Presidencia, Vicepresidencia, ministerios), y armar o
 --    deshacer coaliciones.
---  · Cada partido aprobado tiene un presidente (un ciudadano).
+--  · Cada partido aprobado tiene un presidente y un vicepresidente. El
+--    vice lo elige el presidente (entre los afiliados) o la administración.
 --  · Coaliciones: el presidente de un partido puede formar una coalición e
 --    invitar a otros partidos; el presidente del partido invitado acepta o
 --    rechaza. Un partido está en una sola coalición a la vez.
 -- =====================================================================
 
 alter table public.rod_parties add column if not exists president_num bigint references public.citizens(num) on delete set null;
+alter table public.rod_parties add column if not exists vice_num bigint references public.citizens(num) on delete set null;
 
 create table if not exists public.rod_coalitions (
   id          bigint generated always as identity primary key,
@@ -82,7 +84,8 @@ end $$;
 create or replace function public._rod_party_json(p_id bigint) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('id', p.id, 'name', p.name, 'acronym', p.acronym, 'color', p.color, 'logo', p.logo,
-                            'president', (select alias from citizens where num = p.president_num))
+                            'president', (select alias from citizens where num = p.president_num),
+                            'vice', (select alias from citizens where num = p.vice_num))
   from rod_parties p where p.id = p_id
 $$;
 
@@ -101,6 +104,7 @@ begin
                  'status', p.status, 'reason', case when p.created_by = me then p.reason end, 'created_at', p.created_at,
                  'mine', p.created_by = me,
                  'president', (select alias from citizens where num = p.president_num),
+                 'vice', (select alias from citizens where num = p.vice_num),
                  'i_preside', me is not null and p.president_num = me,
                  'coalition', (select jsonb_build_object('id', co.id, 'name', co.name, 'color', co.color)
                                from rod_coalition_members m join rod_coalitions co on co.id = m.coalition_id
@@ -192,6 +196,7 @@ begin
             'status', p.status, 'reason', p.reason, 'created_at', p.created_at,
             'creator', (select alias from citizens where num = p.created_by),
             'president', (select alias from citizens where num = p.president_num),
+            'vice', (select alias from citizens where num = p.vice_num),
             'founders', (select coalesce(jsonb_agg(c.alias), '[]'::jsonb) from rod_party_supports s join citizens c on c.num = s.citizen_num where s.party_id = p.id and s.role = 'fundador'),
             'adherents', (select count(*) from rod_party_supports s where s.party_id = p.id and s.role = 'adherente'),
             'members', (select count(*) from citizens c where c.party = p.name)) order by p.status <> 'pendiente', p.id)
@@ -307,3 +312,33 @@ grant execute on function public.rod_parties(text), public.rod_gov(),
   public.rod_admin_coalition_save(text, bigint, text, text, text, bigint[]), public.rod_admin_coalition_delete(text, bigint),
   public.rod_admin_office_save(text, text, text, text, text, text, bigint, int), public.rod_admin_office_delete(text, text)
   to anon, authenticated;
+
+-- ---------- Vicepresidente del partido ----------
+-- Lo elige el presidente del partido, entre sus afiliados (vacío = sin vice).
+create or replace function public.rod_party_set_vice(p_token text, p_alias text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare mine bigint := _rod_my_party(p_token); v bigint := _rod_alias_num(p_alias); pname text;
+begin
+  select name into pname from rod_parties where id = mine;
+  if v is not null and not exists (select 1 from citizens where num = v and party = pname) then raise exception 'no_es_afiliado'; end if;
+  if v is not null and v = (select president_num from rod_parties where id = mine) then raise exception 'vice_es_presidente'; end if;
+  update rod_parties set vice_num = v where id = mine;
+  return jsonb_build_object('ok', true, 'vice', (select alias from citizens where num = v));
+end $$;
+
+-- La administración nombra presidente y vicepresidente de cualquier partido.
+create or replace function public.rod_admin_party_leaders(p_key text, p_id bigint, p_president text, p_vice text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare pres bigint; v bigint; pname text; st text;
+begin
+  perform _pod_require_admin(p_key);
+  pres := _rod_alias_num(p_president); v := _rod_alias_num(p_vice);
+  if v is not null and v = pres then raise exception 'vice_es_presidente'; end if;
+  select name, status into pname, st from rod_parties where id = p_id;
+  if not found then raise exception 'partido_no_disponible'; end if;
+  update rod_parties set president_num = pres, vice_num = v where id = p_id;
+  if st = 'aprobado' then update citizens set party = pname where num in (pres, v); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+grant execute on function public.rod_party_set_vice(text, text), public.rod_admin_party_leaders(text, bigint, text, text) to anon, authenticated;
