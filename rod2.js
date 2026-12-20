@@ -1090,13 +1090,15 @@
         const stat = $('rod-gov-static');
         if (!g) { root.innerHTML = ''; if (stat) stat.classList.remove('hidden'); return; }
         if (stat) stat.classList.add('hidden');
+        if (window.RodOficial) RodOficial.refresh();
+        const winnerId = window.RodOficial ? RodOficial.WINNER_ID : null;
         const admin = isAdmin();
         root.innerHTML = `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${g.offices.map(o => `
                 <div class="card-glass rounded-xl p-5 space-y-2 ${o.code === 'presidencia' ? 'border-l-4 border-l-rod-gold' : ''}">
                     <div class="flex justify-between items-center gap-2">
                         <span class="text-xs font-mono text-rod-goldLight uppercase">${esc(o.area)}</span>
-                        ${o.alias ? partyChip(o.party) : '<span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">Vacante</span>'}
+                        ${o.alias ? partyChip(o.party) : o.code === 'presidencia' && winnerId ? '<span class="text-[11px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded">Coalición ganadora</span>' : '<span class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded">A designar</span>'}
                     </div>
                     <h3 class="font-bold text-lg text-white">${o.code === 'presidencia' ? '👑 ' : ''}${esc(o.title)}</h3>
                     ${o.alias ? `<button type="button" data-gprof="${esc(o.alias)}" class="font-mono font-bold text-rod-goldLight hover:underline">${esc(o.alias)}</button>` : ''}
@@ -1109,7 +1111,7 @@
                 </div>
                 ${g.coalitions.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${g.coalitions.map(c => `
                     <div class="card-glass rounded-2xl p-5 space-y-3" style="border-left:6px solid ${esc(c.color)}">
-                        <div class="flex justify-between gap-2"><h4 class="font-bold text-white text-lg">${esc(c.name)}</h4><span class="text-xs text-gray-400">${fmt(c.afiliados)} afiliados</span></div>
+                        <div class="flex justify-between gap-2"><h4 class="font-bold text-white text-lg">${c.id === winnerId ? '🏆 ' : ''}${esc(c.name)}${c.id === winnerId ? ' <span class="text-xs text-rod-goldLight whitespace-nowrap">· en el gobierno</span>' : ''}</h4><span class="text-xs text-gray-400">${fmt(c.afiliados)} afiliados</span></div>
                         ${c.description ? `<p class="text-sm text-gray-300">${esc(c.description)}</p>` : ''}
                         <div class="flex flex-wrap gap-2">${c.members.map(m => `<span class="text-xs rounded-lg px-2.5 py-1.5 border" style="border-color:${esc(m.color)};background:${esc(m.color)}22">${esc(m.logo)} <strong>${esc(m.name)}</strong>${m.president ? ` · 👑 ${esc(m.president)}` : ''}</span>`).join('')}</div>
                         ${c.invited.length ? `<div class="text-xs text-gray-400">Invitados: ${c.invited.map(m => esc(m.acronym)).join(', ')}</div>` : ''}
@@ -1355,10 +1357,9 @@
         const admin = isAdmin();
         const add = admin ? `<button type="button" id="rod-news-add" class="text-xs px-3 py-1.5 rounded-lg ${btnGold}">🔐 Publicar comunicado</button>` : '';
         if (!state.news.length) {
-            root.innerHTML = `<div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
+            root.innerHTML = !admin && window.RodOficial ? '' : `<div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
                 <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Boletín oficial</div>
-                <h3 class="text-lg font-bold text-white">Próximamente: primer comunicado oficial</h3>
-                <p class="text-sm text-gray-400 max-w-xl mx-auto">Aún no se publicaron noticias ni decretos.</p>${add ? `<div class="pt-2">${add}</div>` : ''}</div>`;
+                <p class="text-sm text-gray-400 max-w-xl mx-auto">Las próximas noticias y decretos van a aparecer acá.</p>${add ? `<div class="pt-2">${add}</div>` : ''}</div>`;
         } else {
             root.innerHTML = `${add ? `<div class="flex justify-end">${add}</div>` : ''}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.news.map(n => `

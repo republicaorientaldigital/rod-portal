@@ -216,7 +216,7 @@
                             Bienvenidos a la <span class="gold-text">República Oriental Digital</span>
                         </h1>
                         <p class="text-gray-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-                            Una micronación virtual, participativa y de entretenimiento inspirada en la cultura uruguaya. Tramitá tu cédula ficticia con un apodo, elegí tu departamento digital, debatí leyes en el Parlamento y preparate para nuestras elecciones comunitarias.
+                            Una micronación virtual, participativa y de entretenimiento inspirada en la cultura uruguaya. Tramitá tu cédula ficticia con un apodo, elegí tu departamento digital, seguí los comunicados del gobierno y participá en la vida política de la comunidad.
                         </p>
                         <div class="flex flex-wrap gap-3 pt-2">
                             <button onclick="navigateTo('ciudadania')" class="gold-gradient text-rod-navy font-bold px-6 py-3.5 rounded-xl shadow-lg hover:opacity-95 transition transform hover:-translate-y-0.5 flex items-center gap-2">
@@ -225,7 +225,7 @@
                             </button>
                             <button onclick="navigateTo('parlamento')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
                                 <svg class="w-5 h-5 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Votar en el Parlamento
+                                Ver el Parlamento
                             </button>
                             <button onclick="navigateTo('mundo')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2 text-left">
                                 <span class="text-xl" aria-hidden="true">🌎</span>
@@ -270,6 +270,9 @@
                 </div>
             </div>
 
+            <!-- Coalición ganadora (oficial.js) -->
+            <div id="rod-winner-home"></div>
+
             <!-- Indicadores Rápidos del Estado -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="card-glass rounded-xl p-5">
@@ -307,6 +310,7 @@
                     </h2>
                     <span class="text-xs text-gray-400 font-mono">MONT. DIGITAL</span>
                 </div>
+                <div id="rod-oficial-news" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
                 <div id="rod-news-root"></div>
             </div>
         </section>
@@ -542,10 +546,14 @@
                         <p class="text-gray-300 text-sm sm:text-base mt-1">Presidencia, ministerios y coaliciones de partidos. Cargos simbólicos de coordinación comunitaria sin autoridad pública real.</p>
                     </div>
                     <span class="text-xs font-mono uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 px-3 py-1.5 rounded-lg self-start">
-                        En conformación (Etapa Fundacional)
+                        Gobierno electo
                     </span>
                 </div>
 
+                <div id="rod-winner-gov"></div>
+                <h3 class="font-serif text-2xl font-bold text-white">Nuevas instituciones</h3>
+                <div id="rod-instituciones" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+                <h3 class="font-serif text-2xl font-bold text-white">Presidencia y ministerios</h3>
                 <div id="rod-gov-root" class="space-y-8"></div>
                 <div id="rod-gov-static" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <div class="card-glass rounded-xl p-5 border-l-4 border-l-rod-gold space-y-2">
@@ -622,8 +630,8 @@
             <!-- Proyectos de Ley en Debate (Estado Vacío) -->
             <div class="space-y-4">
                 <div class="border-b border-rod-gold/30 pb-4">
-                    <h2 class="font-serif text-3xl font-bold text-white">Parlamento Digital — Propuestas y Leyes</h2>
-                    <p class="text-gray-300 text-sm sm:text-base mt-1">Espacio destinado al debate y votación de reglas internas del juego.</p>
+                    <h2 class="font-serif text-3xl font-bold text-white">Parlamento Digital — Leyes y Comunicados</h2>
+                    <p class="text-gray-300 text-sm sm:text-base mt-1">Medidas anunciadas por la Presidencia y reglas internas del juego.</p>
                 </div>
 
                 <div id="laws-container">
@@ -638,21 +646,8 @@
                     <p class="text-gray-300 text-sm mt-1">Las elecciones son simulaciones internas de entretenimiento, no elecciones oficiales.</p>
                 </div>
 
-                <!-- Banner Convocatoria Electoral -->
-                <div class="bg-gradient-to-r from-rod-blue to-rod-slate border border-rod-gold/50 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-widest text-rod-goldLight">Hoja de Ruta Oficial • Corte Electoral</span>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white">Primera Elección Presidencial Simulada</h3>
-                        <p class="text-sm text-gray-300 max-w-2xl">
-                            Meta de <strong>100 ciudadanos</strong> alcanzada: la convocatoria está en preparación. La inscripción de partidos políticos ficticios se abre al llegar a los <strong>250 ciudadanos confirmados</strong>.
-                        </p>
-                    </div>
-                    <div class="shrink-0 text-center bg-rod-navy px-6 py-4 rounded-xl border border-rod-gold/40">
-                        <div class="text-xs text-gray-400 uppercase">Faltan para partidos</div>
-                        <div id="election-remaining" class="text-3xl font-mono font-extrabold text-rod-goldLight mt-1">100</div>
-                        <div class="text-xs text-gray-300">ciudadanos</div>
-                    </div>
-                </div>
+                <!-- Coalición ganadora (oficial.js) -->
+                <div id="rod-winner-parl"></div>
 
                 <!-- Partidos: bloqueo hasta 250, solicitudes y directorio (ROD 2.0) -->
                 <div id="rod-parties-root" class="space-y-6"></div>
@@ -857,7 +852,10 @@
     <script src="localidades-data.js"></script>
     <script src="cabildo.js?v=202612171255"></script>
     <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
-    <script src="rod2.js?v=202612171255"></script>
+    <script src="rod2.js?v=202612201"></script>
+
+    <!-- Coalición ganadora y comunicados de Presidencia -->
+    <script src="oficial.js?v=202612201"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
     <script>
@@ -1468,7 +1466,6 @@
             document.getElementById('hero-citizen-count').textContent = total;
             document.getElementById('hero-goal-pct').textContent = `${pct}% (${total} / ${goal})`;
             document.getElementById('hero-goal-bar').style.width = `${pct}%`;
-            document.getElementById('election-remaining').textContent = remaining;
             if (window.Rod2) Rod2.onCitizens(citizens);
         }
 
@@ -1492,21 +1489,9 @@
             }).join('');
         }
 
-        // Renderizar leyes del Parlamento Digital (estado inicial vacío)
+        // Leyes y comunicados del Parlamento Digital: el contenido está en oficial.js
         function renderLaws() {
-            const container = document.getElementById('laws-container');
-            if (laws.length === 0) {
-                container.innerHTML = `
-                    <div class="card-glass rounded-2xl p-8 text-center space-y-2 border-dashed border-rod-gold/40">
-                        <div class="text-rod-goldLight font-mono text-xs uppercase tracking-widest">Sesiones aún no iniciadas</div>
-                        <h3 class="text-lg font-bold text-white">Sin propuestas de ley todavía</h3>
-                        <p class="text-sm text-gray-400 max-w-xl mx-auto">
-                            El Parlamento Digital abrirá la presentación y votación de proyectos de ley una vez conformada la comunidad inicial.
-                        </p>
-                    </div>
-                `;
-                return;
-            }
+            if (window.RodOficial) RodOficial.render();
         }
 
         // Arrancar al cargar la ventana
