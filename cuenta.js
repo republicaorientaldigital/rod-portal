@@ -95,7 +95,7 @@
                 <button type="button" id="cta-new" class="${dark} py-2.5">Crear ciudadanía</button>
                 <button type="button" id="cta-key" class="${dark} py-2.5">Tengo una clave</button>
             </div>
-            <p class="text-xs text-gray-400">¿Ya sos ciudadano y no tenés contraseña? Entrá con tu clave de billetera y creala en «Mi cuenta». ¿Perdiste la clave? Pedile una nueva a la administración.</p></div>`);
+            <p class="text-xs text-gray-400">¿Ya sos ciudadano y no tenés contraseña? Entrá con tu clave de billetera y creala en «Mi cuenta». ¿Perdiste la clave? Pedile una nueva a la administración. <a href="privacidad.html" class="underline text-rod-goldLight">Cómo cuidamos tus datos</a>.</p></div>`);
         $('cta-new').onclick = () => { close(); navigateTo('ciudadania'); $('citizen-alias').focus(); };
         $('cta-key').onclick = () => { close(); navigateTo('billetera'); };
         const f = $('cta-login');
