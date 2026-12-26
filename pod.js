@@ -143,6 +143,7 @@
     function renderWalletBadge() {
         const txt = state.me ? fmtPod(state.me.balance) : 'Billetera';
         document.querySelectorAll('[data-pod-balance]').forEach(el => { el.textContent = txt; });
+        if (window.RodCuenta) RodCuenta.chrome();
         if (typeof window.renderCedulaExtras === 'function') window.renderCedulaExtras();
     }
 
@@ -191,7 +192,8 @@
             state.me = await rpc('pod_me', { p_token: tok });
             try { localStorage.setItem(window.MY_CITIZEN_KEY || 'rod_my_citizen_v2', state.me.alias); } catch (e) {}
             await refreshAll();
-            showToast('Billetera vinculada', `Hola ${state.me.alias}, tu saldo es ${fmtPod(state.me.balance)}.`);
+            if (window.RodCuenta) RodCuenta.refresh().then(RodCuenta.linkIfPending);
+            showToast('Sesión iniciada', `Hola ${state.me.alias}, tu saldo es ${fmtPod(state.me.balance)}.`);
         } catch (error) {
             setToken(prev);
             showToast('No se pudo vincular', errMsg(error), 'error');
@@ -199,6 +201,7 @@
     }
 
     function logoutWallet() {
+        if (window.RodCuenta && RodCuenta._st.installed) { RodCuenta.account(); return; }
         if (!confirm('¿Desvincular la billetera de este navegador? Necesitarás tu clave para volver a usarla aquí.')) return;
         setToken(null);
         state.me = null;
@@ -219,6 +222,7 @@
                         <p class="text-sm text-gray-300">${esc(context || 'Necesitás tu billetera para ganar y canjear Pesos Orientales Digitales.')}</p>
                     </div>
                 </div>
+                <button type="button" onclick="RodCuenta.open()" class="w-full gold-gradient text-rod-navy font-bold py-3 rounded-xl">Iniciar sesión con mi cuenta o apodo</button>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <form class="pod-activate-form space-y-2 bg-rod-navy/60 rounded-xl p-4 border border-rod-gold/20">
                         <div class="text-xs font-bold uppercase tracking-wider text-rod-goldLight">Ya tengo ciudadanía</div>
@@ -631,7 +635,7 @@
                     ${rankingCard}
                 </div>
             </div>`;
-        $('pod-show-key').addEventListener('click', () => showTokenModal(state.token, me.alias, 'Tu clave de billetera'));
+        $('pod-show-key').addEventListener('click', () => (window.RodCuenta && RodCuenta._st.status && !RodCuenta._st.status.is_key) ? RodCuenta.account() : showTokenModal(state.token, me.alias, 'Tu clave de billetera'));
         $('pod-logout').addEventListener('click', logoutWallet);
     }
 
@@ -1147,6 +1151,8 @@
         get me() { return state.me; },
         get token() { return state.token; },
         get adminKey() { return state.admin.key; },
+        linkWallet,
+        forget() { setToken(null); state.me = null; renderAll(); renderWalletBadge(); },
         async adminLogin(key) { await adminLoad(key); renderAdmin(); },
         adminLogout,
         setAdminTab(t) { state.admin.tab = t; renderAdmin(); },

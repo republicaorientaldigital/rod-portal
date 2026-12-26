@@ -161,7 +161,8 @@
                     <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
                     <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
                     <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Mundo</button>
-                    <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn px-2.5 py-2 rounded-t-lg text-rod-goldLight font-bold transition hover:text-white">🎮 ROD GAME</button>
+                    <button onclick="navigateTo('ciudad')" data-tab="ciudad" class="nav-btn px-2.5 py-2 rounded-t-lg text-rod-goldLight font-bold transition hover:text-white">🎮 ROD GAME</button>
+                    <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Cabildo</button>
                     <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
                     <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
                     <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
@@ -170,16 +171,19 @@
                     <button onclick="navigateTo('personaje')" data-tab="personaje" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Personaje</button>
                     <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
                     <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn ml-1 px-3 py-1.5 rounded-lg border border-rod-gold/50 text-gray-300 transition hover:text-rod-goldLight flex items-center gap-1.5"><span aria-hidden="true">👛</span><span data-pod-balance class="font-mono">Billetera</span></button>
+                    <button type="button" data-account-btn onclick="RodCuenta.open()" class="ml-1 px-3 py-1.5 rounded-lg gold-gradient text-rod-navy font-bold max-w-[11rem] truncate">Iniciar sesión</button>
                     <button type="button" data-admin-btn onclick="Rod2.adminLoginModal()" class="ml-1 px-2.5 py-1.5 rounded-lg border border-white/15 text-gray-300 hover:text-rod-goldLight text-xs" title="Acceso de administración">🔐 Admin</button>
                 </nav>
             </div>
 
             <!-- Navegación Móvil Desplegable -->
             <nav id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t border-rod-gold/20 flex flex-col space-y-1 text-sm font-medium">
+                <button type="button" data-account-btn onclick="toggleMobileMenu(); RodCuenta.open()" class="text-left px-3 py-2.5 rounded-lg gold-gradient text-rod-navy font-bold">Iniciar sesión</button>
                 <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
                 <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
                 <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🌎 Orientales en el Mundo</button>
-                <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-rod-goldLight font-bold hover:bg-rod-slate">🎮 ROD GAME · Gobierná tu localidad</button>
+                <button onclick="navigateTo('ciudad')" data-tab="ciudad" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-rod-goldLight font-bold hover:bg-rod-slate">🎮 ROD GAME · Construí tu ciudad</button>
+                <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Cabildo de tu localidad</button>
                 <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
                 <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
                 <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
@@ -231,9 +235,9 @@
                                 <span class="text-xl" aria-hidden="true">🌎</span>
                                 <span>¿Vivís fuera de Uruguay?<span id="hero-world-count" class="block text-xs font-normal text-rod-goldLight">Sumate desde cualquier país</span></span>
                             </button>
-                            <button onclick="navigateTo('cabildo')" class="bg-gradient-to-b from-rod-goldLight to-rod-gold text-rod-navy font-extrabold px-6 py-3.5 rounded-xl transition hover:brightness-110 flex items-center gap-2 text-left shadow-lg">
+                            <button onclick="navigateTo('ciudad')" class="bg-gradient-to-b from-rod-goldLight to-rod-gold text-rod-navy font-extrabold px-6 py-3.5 rounded-xl transition hover:brightness-110 flex items-center gap-2 text-left shadow-lg">
                                 <span class="text-xl" aria-hidden="true">🎮</span>
-                                <span>JUGAR ROD GAME<span class="block text-xs font-semibold opacity-80">Gobierná tu localidad entre todos</span></span>
+                                <span>JUGAR ROD GAME<span class="block text-xs font-semibold opacity-80">Construí tu ciudad uruguaya</span></span>
                             </button>
                         </div>
                     </div>
@@ -270,7 +274,7 @@
                 </div>
             </div>
 
-            <!-- Coalición ganadora (oficial.js) -->
+    <!-- Coalición ganadora (oficial.js) -->
             <div id="rod-winner-home"></div>
 
             <!-- Canal oficial de YouTube -->
@@ -342,7 +346,7 @@
                             ADVERTENCIA DE PRIVACIDAD OBLIGATORIA
                         </div>
                         <p>
-                            Para proteger tu privacidad, <strong>NO ingreses tu nombre real, cédula uruguaya real, fecha de nacimiento, domicilio, teléfono ni correo electrónico</strong>. Usá únicamente un apodo o seudónimo inventado.
+                            Para proteger tu privacidad, <strong>NO ingreses tu nombre real, cédula uruguaya real, fecha de nacimiento, domicilio, teléfono ni correo electrónico</strong>. Usá únicamente un apodo o seudónimo inventado. Si entrás con Google u otra cuenta, tu correo no se muestra ni aparece en el padrón.
                         </p>
                     </div>
 
@@ -382,6 +386,13 @@
                             <select id="citizen-party" required class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white focus:outline-none focus:border-rod-goldLight">
                                 <option value="Independiente (Sin partido aún)">Independiente (Apertura de partidos a los 250 ciudadanos)</option>
                             </select>
+                        </div>
+
+                        <div>
+                            <label for="citizen-pass" class="block text-sm font-semibold text-gray-200 mb-1.5">Contraseña <span class="font-normal text-gray-400">(opcional)</span></label>
+                            <input type="password" id="citizen-pass" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8 caracteres"
+                                class="w-full px-4 py-3 rounded-xl bg-rod-navy border border-rod-gold/40 text-white placeholder-gray-500 focus:outline-none focus:border-rod-goldLight">
+                            <p class="text-xs text-gray-400 mt-1">Para entrar con tu apodo desde cualquier dispositivo. No uses la de otra cuenta. ¿Ya sos ciudadano? <button type="button" onclick="RodCuenta.open()" class="text-rod-goldLight underline">Iniciá sesión</button>.</p>
                         </div>
 
                         <div class="flex items-start gap-2.5 pt-1">
@@ -441,10 +452,12 @@
                             <div class="grid grid-cols-12 gap-4 py-4 items-center">
                                 <!-- Avatar Pixel / Silueta Digital -->
                                 <div class="col-span-4 sm:col-span-3">
-                                    <div class="aspect-square rounded-xl bg-rod-navy border-2 border-rod-gold/60 flex flex-col items-center justify-center p-2 text-center">
+                                    <div id="card-photo" class="relative overflow-hidden aspect-square rounded-xl bg-rod-navy border-2 border-rod-gold/60 flex flex-col items-center justify-center p-2 text-center">
                                         <svg class="w-12 h-12 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                         <span id="card-founder" class="text-[9px] font-mono text-gray-400 mt-1">AVATAR ROD</span>
                                     </div>
+                                    <button type="button" id="card-photo-btn" onclick="RodCuenta.photoEditor()" class="hidden w-full mt-2 text-[11px] font-semibold py-1.5 rounded-lg bg-rod-navy/80 border border-rod-gold/50 text-rod-goldLight">📷 Subir foto</button>
+                                    <div id="card-photo-note" class="hidden text-[10px] text-amber-200 mt-1 text-center">En revisión</div>
                                 </div>
 
                                 <!-- Datos Ficticios -->
@@ -536,10 +549,18 @@
             <div id="rod-mundo-root"></div>
         </section>
 
+        <section id="sec-ciudad" class="spa-section hidden space-y-5">
+            <div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white">ROD <span class="text-rod-goldLight">GAME</span></h2>
+                <p class="text-gray-300 mt-1 max-w-3xl">Construí tu propia ciudad en cualquiera de los 19 departamentos. Gratis y en el navegador, en celular o computadora.</p>
+            </div>
+            <div id="rod-ciudad-root" class="space-y-5"></div>
+        </section>
+
         <section id="sec-cabildo" class="spa-section hidden space-y-6">
             <div>
-                <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">ROD GAME · gratis en el navegador</span>
-                <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">ROD <span class="text-rod-goldLight">GAME</span> 🎮 — gobierná tu localidad, entre todos</h2>
+                <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">Cabildo</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Gobierná tu localidad, entre todos</h2>
                 <p class="text-gray-300 mt-1 max-w-3xl">Elegí tu pueblo, ciudad o municipio entre las 629 localidades de Uruguay. Los vecinos proponen obras, las apoyan y el domingo a las 21:00 el Cabildo aprueba las que tienen apoyo. Acá nadie es dueño del poder: el vocero se sortea y rota, y nadie vota en contra de nadie.</p>
             </div>
             <div id="rod-cabildo-root" class="space-y-6"></div>
@@ -855,16 +876,20 @@
     <!-- Geometría del mapa de los 19 departamentos (adaptado de Wikimedia Commons, CC BY-SA) -->
     <script src="map-data.js"></script>
     <!-- Sistema POD: videos, billetera, tienda y panel administrativo -->
-    <script src="pod.js"></script>
+    <script src="pod.js?v=20261226"></script>
     <!-- Orientales en el mundo: mapa mundial (Natural Earth, dominio público) -->
     <script src="world-data.js"></script>
     <script src="mundo.js"></script>
     <script src="localidades-data.js"></script>
     <script src="cabildo.js?v=202612171255"></script>
     <!-- ROD 2.0: etapas, partidos, perfiles, vestimenta, personaje y modo admin -->
-    <script src="rod2.js?v=202612201"></script>
+    <script src="rod2.js?v=20261226"></script>
 
     <!-- Coalición ganadora y comunicados de Presidencia -->
+    <!-- Cuentas, foto de la cédula y ROD GAME (constructor de ciudades) -->
+    <script src="cuenta.js?v=1"></script>
+    <script src="ciudad.js?v=1"></script>
+
     <script src="oficial.js?v=202612201"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
@@ -891,12 +916,15 @@
         const MY_CITIZEN_KEY = 'rod_my_citizen_v2';
         let db = null;
         try {
-            db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+            db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } }) : null;
         } catch (e) {
             console.warn('No se pudo iniciar Supabase:', e);
         }
         // Compartido con pod.js (sistema de billetera, videos y tienda)
         window.db = db;
+        window.ROD_SB = { url: SUPABASE_URL, key: SUPABASE_KEY };
+        window.rodSelected = () => selectedCitizen;
+        window.rodSelectCitizen = id => selectCitizenFromList(id);
         window.MY_CITIZEN_KEY = MY_CITIZEN_KEY;
         window.rodCitizensList = () => citizens;
         let padronHasCountry = true; // false si todavía no se ejecutó supabase-mundo.sql
@@ -1053,6 +1081,7 @@
             if (window.Rod2) Rod2.onSection(sectionId);
             if (window.RodMundo) RodMundo.onSection(sectionId);
             if (window.RodCabildo) RodCabildo.onSection(sectionId);
+            if (window.RodCiudad) RodCiudad.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -1125,6 +1154,7 @@
             const party = document.getElementById('citizen-party').value;
             const countrySel = document.getElementById('citizen-country');
             const country = countrySel ? countrySel.value : 'UY';
+            const newPass = document.getElementById('citizen-pass').value;
 
             const form = document.getElementById('register-form');
             const submitBtn = form.querySelector('button[type="submit"], button:not([type])');
@@ -1183,6 +1213,7 @@
                 renderMiniDepartment(dept);
                 showToast('¡Ciudadanía Emitida!', `Bienvenido/a ${newCitizen.alias}. Tu número oficial ficticio es ${newCitizen.id}.`);
                 if (podWallet && window.PodUI) PodUI.onRegistered(podWallet);
+                if (podWallet && window.RodCuenta) RodCuenta.onRegistered(newPass);
             } finally {
                 registering = false;
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitText; }
@@ -1212,6 +1243,7 @@
         // Renderizar datos en la Cédula Digital
         function renderCedula(citizen) {
             setTimeout(renderCedulaExtras, 0);
+            if (window.RodCuenta) setTimeout(RodCuenta.renderPhoto, 0);
             if (!citizen) {
                 document.getElementById('card-id').textContent = 'ROD-000001';
                 document.getElementById('card-alias').textContent = 'SIN REGISTRAR';
@@ -1359,7 +1391,7 @@
         }
 
         // Generar y descargar imagen PNG de la Cédula Digital usando Canvas
-        function downloadCedulaPNG() {
+        async function downloadCedulaPNG() {
             if (!selectedCitizen) {
                 showToast('Sin cédula emitida', 'Primero registrá un apodo ficticio para generar tu cédula digital.', 'error');
                 return;
@@ -1415,6 +1447,13 @@
             ctx.fillStyle = '#F3C64F';
             ctx.font = 'bold 14px monospace';
             ctx.fillText('AVATAR ROD', 92, 335);
+
+            const foto = window.RodCuenta ? await RodCuenta.photoOf(selectedCitizen.num) : null;
+            if (foto) await new Promise(ok => {
+                const im = new Image();
+                im.onload = () => { ctx.save(); ctx.beginPath(); ctx.rect(47, 152, 176, 206); ctx.clip(); ctx.drawImage(im, 32, 152, 206, 206); ctx.restore(); ok(); };
+                im.onerror = ok; im.src = foto;
+            });
 
             // Datos del ciudadano
             ctx.fillStyle = '#9CA3AF';
@@ -1509,11 +1548,13 @@
             initApp();
             if (window.PodUI) PodUI.init();
             if (window.Rod2) Rod2.init();
+            if (window.RodCuenta) RodCuenta.init();
+            if (window.RodCiudad) RodCiudad.init();
             openSectionFromHash();
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { localidad: 'cabildo', pueblo: 'cabildo', municipio: 'cabildo', obras: 'cabildo', game: 'cabildo', jugar: 'cabildo', rodgame: 'cabildo', juego: 'cabildo', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+        const HASH_ALIASES = { localidad: 'cabildo', pueblo: 'cabildo', municipio: 'cabildo', obras: 'cabildo', game: 'ciudad', jugar: 'ciudad', rodgame: 'ciudad', juego: 'ciudad', simcity: 'ciudad', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
             actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
             partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
         function openSectionFromHash() {

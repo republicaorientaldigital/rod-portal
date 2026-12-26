@@ -254,14 +254,27 @@
         { code: 'free:auriculares', name: 'Auriculares', slot: 'cabeza', style: 'auriculares', color: '#2A2A2E', color2: '#6CB4EE', lvl: 10, rarity: 'raro' },
         { code: 'free:capa_roja', name: 'Capa roja', slot: 'espalda', style: 'capa', color: '#B83A3A', color2: '#D4AF37', lvl: 20, rarity: 'raro' },
         { code: 'free:visor_dorado', name: 'Visor dorado', slot: 'ojos', style: 'visor', color: '#111111', color2: '#F3C64F', lvl: 30, rarity: 'epico' },
+        { code: 'free:rayada', name: 'Remera a rayas', slot: 'torso', style: 'rayas', color: '#F4F1EA', color2: '#1F4E8C', lvl: 1 },
+        { code: 'free:matera', name: 'Remera matera', slot: 'torso', style: 'matera', color: '#2F5D3A', color2: '#E9D9A8', lvl: 1 },
+        { code: 'free:solcito', name: 'Remera del Sol', slot: 'torso', style: 'solcito', color: '#6CB4EE', color2: '#F3C64F', lvl: 1 },
+        { code: 'free:camisa_roja', name: 'Camisa a cuadros', slot: 'torso', style: 'camisa', color: '#A83232', color2: '#1C1C1C', lvl: 1 },
+        { code: 'free:camisa_azul', name: 'Camisa a cuadros azul', slot: 'torso', style: 'camisa', color: '#3E6EA8', color2: '#16263E', lvl: 5 },
+        { code: 'free:jean_roto', name: 'Jean roto', slot: 'piernas', style: 'jean_roto', color: '#5B7FB5', color2: '#2A4268', lvl: 1 },
+        { code: 'free:jogging', name: 'Jogging', slot: 'piernas', style: 'jogging', color: '#23262E', color2: '#6CB4EE', lvl: 1 },
+        { code: 'free:pollera', name: 'Pollera', slot: 'piernas', style: 'pollera', color: '#A83232', color2: '#F4F1EA', lvl: 1 },
+        { code: 'free:botitas', name: 'Botitas rojas', slot: 'pies', style: 'altas', color: '#B83A3A', color2: '#F4F1EA', lvl: 1 },
+        { code: 'free:piluso', name: 'Piluso', slot: 'cabeza', style: 'piluso', color: '#C9B78A', color2: '#5E4B36', lvl: 1 },
+        { code: 'free:vincha', name: 'Vincha celeste', slot: 'cabeza', style: 'vincha', color: '#6CB4EE', color2: '#FFFFFF', lvl: 1 },
+        { code: 'free:campera_jean', name: 'Campera de jean', slot: 'abrigo', style: 'jean_campera', color: '#4A6FA5', color2: '#D9A441', lvl: 5 },
+        { code: 'free:puffer', name: 'Campera inflable', slot: 'abrigo', style: 'puffer', color: '#D9622B', color2: '#1C1C1C', lvl: 10, rarity: 'raro' },
         { code: 'free:aura_dorada', name: 'Aura dorada', slot: 'efecto', style: 'aura', color: '#F3C64F', color2: '#FFFFFF', lvl: 50, rarity: 'legendario' }
     ];
     const SLOTS = [['cabeza', 'Cabeza'], ['ojos', 'Ojos'], ['cuello', 'Cuello'], ['torso', 'Torso'], ['abrigo', 'Abrigo'], ['piernas', 'Piernas'], ['pies', 'Calzado'], ['conjunto', 'Traje completo'], ['accesorio', 'En la mano'], ['espalda', 'Espalda'], ['efecto', 'Efecto / aura']];
     const STYLES = {
-        cabeza: ['sombrero', 'galera', 'gorra', 'boina', 'laureles', 'casco', 'gorro', 'auriculares', 'corona'], ojos: ['lentes', 'lentes_sol', 'visor', 'antifaz'],
-        cuello: ['panuelo', 'bufanda', 'bandana', 'cadena'], torso: ['remera', 'camiseta', 'buzo', 'hoodie', 'fundador'],
-        abrigo: ['poncho', 'chaleco', 'campera', 'levita', 'bomber', 'tactico'], piernas: ['pantalon', 'bombacha', 'short', 'cargo'],
-        pies: ['zapatillas', 'championes', 'botas', 'alpargatas', 'neon'], conjunto: ['futbolero', 'vestido', 'ninja', 'astronauta', 'armadura'],
+        cabeza: ['sombrero', 'galera', 'gorra', 'boina', 'laureles', 'casco', 'gorro', 'auriculares', 'corona', 'piluso', 'vincha'], ojos: ['lentes', 'lentes_sol', 'visor', 'antifaz'],
+        cuello: ['panuelo', 'bufanda', 'bandana', 'cadena'], torso: ['remera', 'camiseta', 'buzo', 'hoodie', 'fundador', 'rayas', 'matera', 'solcito', 'camisa'],
+        abrigo: ['poncho', 'chaleco', 'campera', 'levita', 'bomber', 'tactico', 'jean_campera', 'puffer'], piernas: ['pantalon', 'bombacha', 'short', 'cargo', 'jean_roto', 'jogging', 'pollera'],
+        pies: ['zapatillas', 'championes', 'botas', 'alpargatas', 'neon', 'altas'], conjunto: ['futbolero', 'vestido', 'ninja', 'astronauta', 'armadura'],
         accesorio: ['mate', 'bandera', 'guitarra', 'tambor', 'pelota', 'trofeo'], espalda: ['mochila', 'capa', 'alas', 'jetpack'], efecto: ['aura', 'chispas'], marco: ['marco']
     };
     const REQUIRED = { torso: 'free:remera_azul', piernas: 'free:jean', pies: 'free:zap_blancas' };
@@ -293,7 +306,7 @@
     function ensure3D() {
         if (q3d() === 'off') return Promise.resolve(false);
         if (has3D()) return Promise.resolve(true);
-        if (!loading3D) loading3D = import('./rod3d.js?v=2')
+        if (!loading3D) loading3D = import('./rod3d.js?v=3')
             .then(() => { Rod3D.setResolver(code => itemByCode(code)); return Rod3D.supported ? Rod3D.load() : null; })
             .then(() => has3D())
             .catch(e => { console.warn('3D no disponible', e); loading3D = null; return false; });
@@ -710,7 +723,7 @@
         if (!state.token) { toast('Guardado en este navegador', 'Activá tu billetera para guardarlo en tu cuenta.'); return; }
         const btn = $('rod-char-save'); if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
         try {
-            state.char.model = 'rod-humano'; state.char.version = 1;
+            state.char.model = 'rod-bloques'; state.char.version = 2;
             await rpc('rod_save_character', { p_token: state.token, p_data: state.char });
             if (state.me) state.me.character = JSON.parse(JSON.stringify(state.char));
             state.history = [];
@@ -1592,7 +1605,7 @@
     }
 
     // ---------- Pestañas extra del panel administrativo ----------
-    const ADMIN_TABS = [['padron', 'Padrón'], ['partidos', 'Partidos'], ['gobierno', 'Gobierno y coaliciones'], ['vestimenta', 'Vestimenta'], ['noticias', 'Noticias'], ['resumen', 'Resumen ROD 2.0']];
+    const ADMIN_TABS = [['padron', 'Padrón'], ['partidos', 'Partidos'], ['gobierno', 'Gobierno y coaliciones'], ['vestimenta', 'Vestimenta'], ['noticias', 'Noticias'], ['fotos', 'Fotos y ciudades'], ['resumen', 'Resumen ROD 2.0']];
     let panelTabEl = null, panelTabKey = null;
     function refreshAdminPanel() { if (panelTabEl && panelTabKey && document.body.contains(panelTabEl)) renderAdminTab(panelTabKey, panelTabEl); }
 
@@ -1669,6 +1682,8 @@
             $('rod-adm-coal-new').addEventListener('click', () => adminCoalitionForm(null));
             el.querySelectorAll('[data-oed]').forEach(b => b.addEventListener('click', () => adminOfficeForm(g.offices.find(o => o.code === b.dataset.oed))));
             el.querySelectorAll('[data-ced]').forEach(b => b.addEventListener('click', () => adminCoalitionForm(g.coalitions.find(c => c.id === Number(b.dataset.ced)))));
+        } else if (key === 'fotos') {
+            if (window.RodCuenta) RodCuenta.adminTab(el, state.admin.key);
         } else if (key === 'vestimenta') {
             adminItems(el, d);
         } else if (key === 'noticias') {
@@ -1817,6 +1832,7 @@
     window.Rod2 = {
         _state: state,
         init, onCitizens, onWallet, onSection, renderAdminTab, ADMIN_TABS, rowTools, isAdmin,
+        async portrait() { await ensure3D(); return has3D() ? Rod3D.portrait(normalizeChar(state.char)) : null; },
         openProfile, adminLoginModal, setAdmin, avatarSVG,
         adminCitizen(num, act) { const c = state.citizens.find(x => x.num === num); adminCitizenAction(act, num, c ? c.alias : ''); },
         onAdminLogin(key) { if (key !== state.admin.key) setAdmin(key); },

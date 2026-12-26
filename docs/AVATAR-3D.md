@@ -91,3 +91,6 @@ Después subir el número de versión en `MODEL_URL` de `rod3d.js` (`?v=…`) pa
 
 - Web: volver al commit anterior en GitHub (`git revert`).
 - Base: no hubo migraciones para el avatar. La propuesta de precios guarda una copia (`rod_items_precios_backup`) y trae el SQL para volver atrás.
+
+---
+**26/12/2026:** el personaje pasó a estilo bloques, dibujado por código en `rod3d.js` (sin modelo GLB). Mantiene los mismos estilos, colores y datos guardados. Lo de arriba queda como historial.
