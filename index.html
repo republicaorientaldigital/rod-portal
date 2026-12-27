@@ -158,40 +158,26 @@
 
                 <!-- Navegación Desktop -->
                 <nav class="hidden md:flex flex-wrap items-center justify-end gap-x-0.5 lg:gap-x-1 text-[13px] lg:text-sm font-medium">
-                    <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn tab-active px-3 py-2 rounded-t-lg transition hover:text-rod-goldLight">Inicio</button>
-                    <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Ciudadanía</button>
-                    <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Mundo</button>
-                    <button onclick="navigateTo('ciudad')" data-tab="ciudad" class="nav-btn px-2.5 py-2 rounded-t-lg text-rod-goldLight font-bold transition hover:text-white">🎮 ROD GAME</button>
-                    <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Cabildo</button>
-                    <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
-                    <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Parlamento</button>
-                    <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Economía</button>
-                    <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Videos</button>
-                    <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Tienda</button>
-                    <button onclick="navigateTo('personaje')" data-tab="personaje" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Personaje</button>
-                    <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn px-2.5 py-2 rounded-t-lg text-gray-300 transition hover:text-rod-goldLight">Constitución</button>
-                    <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn ml-1 px-3 py-1.5 rounded-lg border border-rod-gold/50 text-gray-300 transition hover:text-rod-goldLight flex items-center gap-1.5"><span aria-hidden="true">👛</span><span data-pod-balance class="font-mono">Billetera</span></button>
+                    <button onclick="navigateTo('inicio')" data-group="inicio" class="nav-btn px-2.5 py-2 rounded-t-lg whitespace-nowrap text-gray-300 transition hover:text-rod-goldLight">Inicio</button>
+                    <button onclick="navigateTo('ciudadania')" data-group="ciudadania" class="nav-btn px-2.5 py-2 rounded-t-lg whitespace-nowrap text-gray-300 transition hover:text-rod-goldLight">Mi ciudadanía</button>
+                    <button onclick="navigateTo('gobierno')" data-group="gobierno" class="nav-btn px-2.5 py-2 rounded-t-lg whitespace-nowrap text-gray-300 transition hover:text-rod-goldLight">Gobierno</button>
+                    <button onclick="navigateTo('videos')" data-group="pod" class="nav-btn px-2.5 py-2 rounded-t-lg whitespace-nowrap text-gray-300 transition hover:text-rod-goldLight">POD y premios</button>
+                    <button onclick="navigateTo('ciudad')" data-group="ciudad" class="nav-btn px-2.5 py-2 rounded-t-lg whitespace-nowrap text-gray-300 transition hover:text-rod-goldLight">🎮 ROD GAME</button>
+                    <button onclick="navigateTo('billetera')" class="ml-1 px-3 py-1.5 rounded-lg border border-rod-gold/50 text-gray-300 transition hover:text-rod-goldLight flex items-center gap-1.5"><span aria-hidden="true">👛</span><span data-pod-balance class="font-mono">Billetera</span></button>
                     <button type="button" data-account-btn onclick="RodCuenta.open()" class="ml-1 px-3 py-1.5 rounded-lg gold-gradient text-rod-navy font-bold max-w-[11rem] truncate">Iniciar sesión</button>
-                    <button type="button" data-admin-btn onclick="Rod2.adminLoginModal()" class="ml-1 px-2.5 py-1.5 rounded-lg border border-white/15 text-gray-300 hover:text-rod-goldLight text-xs" title="Acceso de administración">🔐 Admin</button>
+                    <button type="button" data-admin-btn onclick="Rod2.adminLoginModal()" class="ml-1 px-2.5 py-1.5 rounded-lg border border-white/15 text-gray-300 hover:text-rod-goldLight text-xs" title="Acceso de administración" aria-label="Acceso de administración">🔐</button>
                 </nav>
             </div>
 
             <!-- Navegación Móvil Desplegable -->
             <nav id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t border-rod-gold/20 flex flex-col space-y-1 text-sm font-medium">
                 <button type="button" data-account-btn onclick="toggleMobileMenu(); RodCuenta.open()" class="text-left px-3 py-2.5 rounded-lg gold-gradient text-rod-navy font-bold">Iniciar sesión</button>
-                <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg bg-rod-gold/20 text-rod-goldLight">Inicio</button>
-                <button onclick="navigateTo('ciudadania')" data-tab="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Ciudadanía y Cédula</button>
-                <button onclick="navigateTo('mundo')" data-tab="mundo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🌎 Orientales en el Mundo</button>
-                <button onclick="navigateTo('ciudad')" data-tab="ciudad" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-rod-goldLight font-bold hover:bg-rod-slate">🎮 ROD GAME · Construí tu ciudad</button>
-                <button onclick="navigateTo('cabildo')" data-tab="cabildo" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Cabildo de tu localidad</button>
-                <button onclick="navigateTo('gobierno')" data-tab="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y Departamentos</button>
-                <button onclick="navigateTo('parlamento')" data-tab="parlamento" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Parlamento y Elecciones</button>
-                <button onclick="navigateTo('economia')" data-tab="economia" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Economía (POD)</button>
-                <button onclick="navigateTo('videos')" data-tab="videos" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Videos y Actividades</button>
-                <button onclick="navigateTo('billetera')" data-tab="billetera" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi Billetera · <span data-pod-balance class="font-mono">Billetera</span></button>
-                <button onclick="navigateTo('tienda')" data-tab="tienda" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Tienda (ropa y premios)</button>
-                <button onclick="navigateTo('personaje')" data-tab="personaje" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi Personaje</button>
-                <button onclick="navigateTo('constitucion')" data-tab="constitucion" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Constitución y Legal</button>
+                <button onclick="navigateTo('inicio')" data-group="inicio" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Inicio</button>
+                <button onclick="navigateTo('ciudadania')" data-group="ciudadania" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Mi ciudadanía · cédula y pasaporte</button>
+                <button onclick="navigateTo('gobierno')" data-group="gobierno" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">Gobierno y comunicados</button>
+                <button onclick="navigateTo('videos')" data-group="pod" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">POD y premios · videos y tienda</button>
+                <button onclick="navigateTo('ciudad')" data-group="ciudad" class="nav-btn-mobile text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">🎮 ROD GAME · Construí tu ciudad</button>
+                <button onclick="navigateTo('billetera')" class="text-left px-3 py-2.5 rounded-lg text-gray-200 hover:bg-rod-slate">👛 <span data-pod-balance class="font-mono">Billetera</span></button>
                 <button type="button" data-admin-btn onclick="toggleMobileMenu(); Rod2.adminLoginModal()" class="text-left px-3 py-2.5 rounded-lg text-gray-300 hover:bg-rod-slate">🔐 Admin</button>
             </nav>
         </div>
@@ -202,6 +188,9 @@
 
     <!-- Contenido Principal (SPA Views) -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Pestañas de cada grupo del menú (las arma navigateTo) -->
+        <nav id="subnav" class="hidden flex flex-wrap gap-2 mb-7" aria-label="Páginas de esta sección"></nav>
 
         <!-- ==========================================
              SECCIÓN 1: INICIO
@@ -227,9 +216,9 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
                                 Tramitar Ciudadanía Gratuita
                             </button>
-                            <button onclick="navigateTo('parlamento')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
-                                <svg class="w-5 h-5 text-rod-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Ver el Parlamento
+                            <button onclick="navigateTo('pasaporte')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
+                                <span class="text-xl" aria-hidden="true">📘</span>
+                                Sacar mi pasaporte
                             </button>
                             <button onclick="navigateTo('mundo')" class="bg-rod-slate hover:bg-rod-slate/80 text-white border border-rod-gold/40 font-semibold px-6 py-3.5 rounded-xl transition flex items-center gap-2 text-left">
                                 <span class="text-xl" aria-hidden="true">🌎</span>
@@ -321,7 +310,7 @@
                         <span class="w-2 h-6 bg-rod-gold rounded-full"></span>
                         Noticias y Comunicados
                     </h2>
-                    <span class="text-xs text-gray-400 font-mono">MONT. DIGITAL</span>
+                    <button type="button" onclick="navigateTo('comunicados')" class="text-sm font-bold text-rod-goldLight hover:underline py-2">Ver todos</button>
                 </div>
                 <div id="rod-oficial-news" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
                 <div id="rod-news-root"></div>
@@ -540,6 +529,22 @@
         <!-- ==========================================
              SECCIÓN 3: GOBIERNO Y 19 DEPARTAMENTOS
         =========================================== -->
+        <section id="sec-pasaporte" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Pasaporte Digital</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Tu documento de juego para moverte por el mundo digital.</p>
+            </div>
+            <div id="rod-pasaporte-root"></div>
+        </section>
+
+        <section id="sec-comunicados" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Comunicados oficiales</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Todo lo anunciado por la Presidencia y los ministerios, del más nuevo al más viejo.</p>
+            </div>
+            <div id="laws-container"></div>
+        </section>
+
         <section id="sec-mundo" class="spa-section hidden space-y-6">
             <div>
                 <span class="text-xs uppercase tracking-widest text-rod-goldLight font-bold">Diáspora oriental</span>
@@ -657,18 +662,6 @@
              SECCIÓN 4: PARLAMENTO Y ELECCIONES
         =========================================== -->
         <section id="sec-parlamento" class="spa-section hidden space-y-10">
-            <!-- Proyectos de Ley en Debate (Estado Vacío) -->
-            <div class="space-y-4">
-                <div class="border-b border-rod-gold/30 pb-4">
-                    <h2 class="font-serif text-3xl font-bold text-white">Parlamento Digital — Leyes y Comunicados</h2>
-                    <p class="text-gray-300 text-sm sm:text-base mt-1">Medidas anunciadas por la Presidencia y reglas internas del juego.</p>
-                </div>
-
-                <div id="laws-container">
-                    <!-- Estado vacío generado por JS -->
-                </div>
-            </div>
-
             <!-- Partidos Políticos Ficticios y Cronograma Electoral -->
             <div class="space-y-5">
                 <div class="border-b border-rod-gold/30 pb-4">
@@ -684,15 +677,32 @@
             </div>
         </section>
 
-        <!-- ==========================================
-             SECCIÓN 5: ECONOMÍA FICTICIA (POD)
-        =========================================== -->
-        <section id="sec-economia" class="spa-section hidden space-y-8">
-            <div class="border-b border-rod-gold/30 pb-4">
-                <h2 class="font-serif text-3xl font-bold text-white">Economía Ficticia — Peso Oriental Digital (POD)</h2>
-                <p class="text-gray-300 text-sm sm:text-base mt-1">Los saldos son puntos de juego sin valor monetario real.</p>
-            </div>
 
+        <!-- ==========================================
+             SECCIÓN: VIDEOS Y ACTIVIDADES (POD)
+        =========================================== -->
+        <section id="sec-videos" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold text-white">Videos y Actividades</h2>
+                    <p class="text-gray-300 text-sm sm:text-base mt-1">Mirá los videos de ROD en YouTube y TikTok, participá y ganá Pesos Orientales Digitales.</p>
+                </div>
+                <a href="https://www.youtube.com/@RepublicaOrientalDigital?sub_confirmation=1" target="_blank" rel="noopener" class="self-start sm:self-auto sm:ml-auto text-sm font-bold bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded-lg text-white">▶ Canal de YouTube</a>
+                <button onclick="navigateTo('billetera')" class="self-start sm:self-auto text-sm bg-rod-slate border border-rod-gold/40 px-3 py-1.5 rounded-lg text-white">👛 <span data-pod-balance class="font-mono">Billetera</span></button>
+            </div>
+            <div id="pod-videos-root" class="space-y-6"></div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN: MI BILLETERA Y MOVIMIENTOS (POD)
+        =========================================== -->
+        <section id="sec-billetera" class="spa-section hidden space-y-6">
+            <div class="border-b border-rod-gold/30 pb-4">
+                <h2 class="font-serif text-3xl font-bold text-white">Mi Billetera POD</h2>
+                <p class="text-gray-300 text-sm sm:text-base mt-1">Tu saldo disponible y el historial de monedas ganadas y gastadas.</p>
+            </div>
+            <div id="pod-wallet-root"></div>
+            <h3 class="font-serif text-2xl font-bold text-white pt-4">Cómo funciona el POD</h3>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Explicación y Reglas del POD -->
                 <div class="lg:col-span-6 card-glass rounded-2xl p-6 space-y-4">
@@ -723,37 +733,10 @@
                     <p class="text-xs text-gray-400">Valores iniciales: la administración puede ajustarlos en cada actividad. Abrir un enlace o hacer un clic no alcanza: la recompensa depende de eventos verificables del reproductor o de una revisión.</p>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="navigateTo('videos')" class="gold-gradient text-rod-navy font-bold px-4 py-2.5 rounded-xl text-sm">Ver videos y actividades</button>
-                        <button onclick="navigateTo('billetera')" class="bg-rod-slate border border-rod-gold/40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Mi billetera</button>
                         <button onclick="navigateTo('tienda')" class="bg-rod-slate border border-rod-gold/40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Tienda de premios</button>
                     </div>
                 </div>
             </div>
-        </section>
-
-        <!-- ==========================================
-             SECCIÓN: VIDEOS Y ACTIVIDADES (POD)
-        =========================================== -->
-        <section id="sec-videos" class="spa-section hidden space-y-6">
-            <div class="border-b border-rod-gold/30 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                    <h2 class="font-serif text-3xl font-bold text-white">Videos y Actividades</h2>
-                    <p class="text-gray-300 text-sm sm:text-base mt-1">Mirá los videos de ROD en YouTube y TikTok, participá y ganá Pesos Orientales Digitales.</p>
-                </div>
-                <a href="https://www.youtube.com/@RepublicaOrientalDigital?sub_confirmation=1" target="_blank" rel="noopener" class="self-start sm:self-auto sm:ml-auto text-sm font-bold bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded-lg text-white">▶ Canal de YouTube</a>
-                <button onclick="navigateTo('billetera')" class="self-start sm:self-auto text-sm bg-rod-slate border border-rod-gold/40 px-3 py-1.5 rounded-lg text-white">👛 <span data-pod-balance class="font-mono">Billetera</span></button>
-            </div>
-            <div id="pod-videos-root" class="space-y-6"></div>
-        </section>
-
-        <!-- ==========================================
-             SECCIÓN: MI BILLETERA Y MOVIMIENTOS (POD)
-        =========================================== -->
-        <section id="sec-billetera" class="spa-section hidden space-y-6">
-            <div class="border-b border-rod-gold/30 pb-4">
-                <h2 class="font-serif text-3xl font-bold text-white">Mi Billetera POD</h2>
-                <p class="text-gray-300 text-sm sm:text-base mt-1">Tu saldo disponible y el historial de monedas ganadas y gastadas.</p>
-            </div>
-            <div id="pod-wallet-root"></div>
         </section>
 
         <!-- ==========================================
@@ -891,7 +874,9 @@
     <script src="cuenta.js?v=2"></script>
     <script src="ciudad.js?v=1"></script>
 
-    <script src="oficial.js?v=202612201"></script>
+    <script src="oficial.js?v=20261227"></script>
+    <!-- Pasaporte digital de juego -->
+    <script src="pasaporte.js?v=1"></script>
 
     <!-- Lógica de la Aplicación Single Page (SPA) -->
     <script>
@@ -1045,6 +1030,15 @@
             }
         }
 
+        // Menú: cada grupo junta varias páginas como pestañas. Los enlaces directos (#tienda, #cabildo…) siguen andando.
+        const NAV_GROUPS = {
+            inicio: [['inicio', 'Inicio']],
+            ciudadania: [['ciudadania', 'Cédula'], ['pasaporte', 'Pasaporte'], ['personaje', 'Personaje'], ['mundo', 'Orientales en el mundo']],
+            gobierno: [['gobierno', 'Autoridades'], ['comunicados', 'Comunicados'], ['parlamento', 'Partidos'], ['cabildo', 'Cabildo'], ['constitucion', 'Constitución']],
+            pod: [['videos', 'Videos'], ['billetera', 'Billetera'], ['tienda', 'Tienda']],
+            ciudad: [['ciudad', 'ROD GAME']]
+        };
+
         // Navegación SPA entre secciones
         function navigateTo(sectionId, fromHash = false) {
             // Reflejar la sección en la URL para poder compartir el enlace
@@ -1055,27 +1049,16 @@
             const target = document.getElementById(`sec-${sectionId}`);
             if (target) target.classList.remove('hidden');
 
-            // Actualizar estado activo en botones desktop
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === sectionId) {
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('text-gray-300');
-                } else {
-                    btn.classList.remove('tab-active');
-                    btn.classList.add('text-gray-300');
-                }
+            // Grupo activo en el menú y pestañas de ese grupo
+            const group = Object.keys(NAV_GROUPS).find(g => NAV_GROUPS[g].some(([id]) => id === sectionId));
+            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+                const on = btn.dataset.group === group, mobile = btn.classList.contains('nav-btn-mobile');
+                (mobile ? ['bg-rod-gold/20', 'text-rod-goldLight'] : ['tab-active']).forEach(k => btn.classList.toggle(k, on));
+                btn.classList.toggle(mobile ? 'text-gray-200' : 'text-gray-300', !on);
             });
-
-            // Actualizar estado activo en menú móvil y cerrarlo
-            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-                if (btn.dataset.tab === sectionId) {
-                    btn.classList.add('bg-rod-gold/20', 'text-rod-goldLight');
-                    btn.classList.remove('text-gray-200');
-                } else {
-                    btn.classList.remove('bg-rod-gold/20', 'text-rod-goldLight');
-                    btn.classList.add('text-gray-200');
-                }
-            });
+            const tabs = NAV_GROUPS[group] || [], sub = document.getElementById('subnav');
+            sub.classList.toggle('hidden', tabs.length < 2);
+            sub.innerHTML = tabs.map(([id, label]) => `<button type="button" onclick="navigateTo('${id}')" ${id === sectionId ? 'aria-current="page"' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold border transition ${id === sectionId ? 'bg-rod-goldLight text-rod-navy border-rod-goldLight' : 'bg-rod-blue text-gray-200 border-rod-gold/30 hover:border-rod-goldLight'}">${label}</button>`).join('');
             document.getElementById('mobile-menu').classList.add('hidden');
             window.scrollTo({ top: 0, behavior: fromHash ? 'auto' : 'smooth' });
             if (window.PodUI) PodUI.onSection(sectionId);
@@ -1083,6 +1066,7 @@
             if (window.RodMundo) RodMundo.onSection(sectionId);
             if (window.RodCabildo) RodCabildo.onSection(sectionId);
             if (window.RodCiudad) RodCiudad.onSection(sectionId);
+            if (window.RodPasaporte) RodPasaporte.onSection(sectionId);
         }
 
         function toggleMobileMenu() {
@@ -1551,13 +1535,14 @@
             if (window.Rod2) Rod2.init();
             if (window.RodCuenta) RodCuenta.init();
             if (window.RodCiudad) RodCiudad.init();
+            navigateTo('inicio', true);
             openSectionFromHash();
         };
 
         // Enlaces directos: #inicio, #ciudadania, #registro, #gobierno, ...
-        const HASH_ALIASES = { localidad: 'cabildo', pueblo: 'cabildo', municipio: 'cabildo', obras: 'cabildo', game: 'ciudad', jugar: 'ciudad', rodgame: 'ciudad', juego: 'ciudad', simcity: 'ciudad', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'economia',
+        const HASH_ALIASES = { localidad: 'cabildo', pueblo: 'cabildo', municipio: 'cabildo', obras: 'cabildo', game: 'ciudad', jugar: 'ciudad', rodgame: 'ciudad', juego: 'ciudad', simcity: 'ciudad', mapa: 'mundo', exterior: 'mundo', registro: 'ciudadania', cedula: 'ciudadania', departamentos: 'gobierno', elecciones: 'parlamento', pod: 'billetera', economia: 'billetera', pasaportes: 'pasaporte', leyes: 'comunicados', comunicado: 'comunicados', biblioteca: 'comunicados',
             actividades: 'videos', youtube: 'videos', tiktok: 'videos', movimientos: 'billetera', wallet: 'billetera', premios: 'tienda', canje: 'tienda', panel: 'admin',
-            partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'inicio' };
+            partidos: 'parlamento', ropa: 'tienda', vestimenta: 'tienda', avatar: 'personaje', etapas: 'inicio', noticias: 'comunicados' };
         function openSectionFromHash() {
             const key = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
             if (!key) return;

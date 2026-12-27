@@ -10,7 +10,8 @@ https://<tu-usuario>.github.io/rod-portal/
 
 ## Funciones
 
-- **6 secciones SPA:** Inicio, Ciudadanía y Cédula, Gobierno y Deptos., Parlamento y Elecciones, Economía (POD) y Constitución.
+- **Menú de 5 grupos con pestañas** (`NAV_GROUPS` en index.html): Inicio · Mi ciudadanía (cédula, pasaporte, personaje, mundo) · Gobierno (autoridades, comunicados, partidos, cabildo, constitución) · POD y premios (videos, billetera, tienda) · ROD GAME. Los enlaces `#sección` anteriores siguen funcionando.
+- **Comunicados:** array `COMUNICADOS` de `oficial.js` (el más nuevo primero). **Pasaporte de juego:** `pasaporte.js`, sin base de datos.
 - **Aviso legal permanente** arriba y abajo, con política de privacidad.
 - **Registro ficticio** con apodo, los 19 departamentos y afiliación política simulada.
 - **Número correlativo** `ROD-000001`, `ROD-000002`, … en orden de registro.
